@@ -1,0 +1,25 @@
+# Dataset investigation, 2026-12-07
+
+Decision and rationale: [ADR-0001](decisions/ADR-0001-dataset-selection.md). Actual file versions, byte sizes, SHA256 and UTC acquisition timestamps: `data/metadata/provenance.json`. Actual processing statistics: `data/metadata/dataset_profile.json`. Sources were downloaded and inspected, not selected from descriptions alone.
+
+| Candidate | Actual inspection | Permission and decision |
+|---|---|---|
+| [Vietnam listed financial statements](https://huggingface.co/datasets/thanhnp-uel/vietnam-listed-companies-financial-statements) | Six Parquet files; balance sheets, income statements and cash flows; nine columns including ticker/year/item/value/source references; no bankruptcy or event-date columns | v1.0.0, pinned HF revision in provenance; publisher declares Open Data / Public Domain subject to source-material rights. Use for financial analysis, not classification labels |
+| [Zenodo annual reports](https://zenodo.org/records/20949551) | Downloaded year/period coverage and dictionary; full corpus reported as 134.8 GB PDFs with index/checksums. No structured next-year bankruptcy labels in inspected metadata | CC BY 4.0. No need to download 134.8 GB for an unlabeled corpus; retain recent-year coverage evidence |
+| [US research repository](https://github.com/sowide/bankruptcy_dataset) and [paper](https://www.mdpi.com/1999-5903/14/8/244) | Downloaded 2024 CSV, original 2022 CSV, research archive, README and license. 78,682 rows, 8,971 anonymous companies, 1999–2018; 18 accounting fields. Raw statuses: 73,462 alive / 5,220 failed, repeated per company; these are NOT annual targets | CC BY 4.0. Select immutable 2022 accounting snapshot with uniquely linked explicit archive labels; no invented annual labels |
+| [Polish UCI candidate](https://archive.ics.uci.edu/dataset/365/polish+companies+bankruptcy+data) | Not downloaded: lower-priority fallback unnecessary once source-anchored US histories became available | Not selected; no claim of compatible ratio/history contracts |
+| [Taiwan UCI candidate](https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction) | Not downloaded for the same reason | Not selected; no combination of incompatible datasets |
+
+All 6,190 unique archive records were linked by all 18 financial fields across three consecutive years, not by assumed shared identifiers. The archive latest-year prefix is 3; prefix 1 is the earliest year. Raw company-level statuses are discarded as training targets. Target is the author's next-year research label at archive fyear, never shifted again. Filing dates, publication dates and named companies are unavailable: do not claim strict legal/point-in-time verification. Paper-level counts (8,262 companies) differ from downloaded counts (8,971); report actual data counts. Archive partitions also differ from generic paper split dates; use verified archive chronology.
+
+| Strategy | Features | All eligible (positive) | Train (positive) | Validation (positive) | Test (positive) |
+|---|---:|---:|---:|---:|---:|
+| S1 | 6 | 4,319 (341) | 2,120 (282) | 151 (13) | 2,048 (46) |
+| S3 | 18 | 3,638 (268) | 1,719 (226) | 121 (10) | 1,798 (32) |
+| S5 | 30 | 2,871 (192) | 1,218 (158) | 96 (8) | 1,557 (26) |
+
+Train anchor years end 2014; validation anchor year is 2015; test anchors span 2016–2018. The linked archive has one target per company and partitions are checked for company disjointness. Different strategy cohorts require a separate matched-cohort comparison. Detailed excluded-input reasons are generated in `data/metadata/rejected_s*.json`. Six complete ratios require an opening year, compatible currency, positive current-liability/inventory/asset denominators, and no zero-crossing average equity. Negative same-sign equity ratios are retained with warnings. Missing/invalid ratios are not silently replaced with zero.
+
+The Vietnamese Parquet release has 1,879,465 item rows across six files (actual per-file profiles in JSON). The explicit supported HSX mapping produces 5,484 company-years for 386 tickers. Other accounting layouts remain missing rather than silently treated as equivalent. No labeled Vietnam training samples are available. Public PNJ 2020–2025 has all mapped required fields and no >1% accounting-identity discrepancy; legal company name is not invented. Expenses are converted to positive cost only after verifying revenue + signed expense = gross profit within 1%; inventory uses net carrying value. The owner's PNJ_BCTC_Tom_Tat.xls is absent and unverified.
+
+Academic compliance: six financial ratios and retrospective one-year source-labelled classification are implementable; latest-five-year **training** coverage 2021–2025 is NOT satisfied. Recent unlabeled PNJ statements support analysis only. Source outcome-label limitations, tiny validation-positive counts, American-to-Vietnam transfer, possible survivorship/revision bias, absence of industry-matched validation and missing publication dates remain explicit limitations.

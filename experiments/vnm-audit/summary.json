@@ -1,0 +1,189 @@
+{
+  "audited_at_utc": "2026-12-08T00:15:29.350676+00:00",
+  "scope": "Agreement with actual supplied HTML and downloaded Parquet sources; not an independent audit of original annual-report PDFs or legal bankruptcy outcomes.",
+  "source_files": [
+    {
+      "path": "VNM_BCTC_Tom_Tat.xls",
+      "sha256": "de1b713c8bd7ce998898def52514e0527b9468618eceae07a3a3563322c06f22"
+    },
+    {
+      "path": "data/raw/vietnam/data/balance_sheet/HSX.parquet",
+      "sha256": "993f7ff6678e078e53c295310157dabc9a36d44f503ddd27f85d6180dea24bae"
+    },
+    {
+      "path": "data/raw/vietnam/data/income_statement/HSX.parquet",
+      "sha256": "32b5681bacccd42f046100cca835c046a7ad56bc4b73fb8ad444a81d20f15011"
+    }
+  ],
+  "status": "PASSED_WITH_SOURCE_LIMITATIONS",
+  "summary": {
+    "passed_checks": 291,
+    "owner_quarters": 4,
+    "annual_years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "independent_ratio_values": 30,
+    "model_outputs": 12,
+    "browser_exports": 2,
+    "warnings": 1
+  },
+  "warnings": [
+    "Owner HTML precomputed ROEA/ROAA values differ from ratios recomputed from the separate public annual source. Definitions, revisions and publication provenance are not independently reconciled. They are not reused as model features, and no claim of external financial-statement validation is made."
+  ],
+  "model_outputs": [
+    {
+      "model_id": "s1_logistic_regression",
+      "strategy": 1,
+      "input_years": [
+        2025,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.03470804253069154,
+      "threshold": 0.11634076033065133
+    },
+    {
+      "model_id": "s1_svm",
+      "strategy": 1,
+      "input_years": [
+        2025,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.0353252910377568,
+      "threshold": 0.18338155222641475
+    },
+    {
+      "model_id": "s1_random_forest",
+      "strategy": 1,
+      "input_years": [
+        2025,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.00015710084257170042,
+      "threshold": 0.10788930189968889
+    },
+    {
+      "model_id": "s1_mlp",
+      "strategy": 1,
+      "input_years": [
+        2025,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.009061967506383562,
+      "threshold": 0.2700753699004131
+    },
+    {
+      "model_id": "s3_logistic_regression",
+      "strategy": 3,
+      "input_years": [
+        2023,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.032459588449966284,
+      "threshold": 0.15266241365451
+    },
+    {
+      "model_id": "s3_svm",
+      "strategy": 3,
+      "input_years": [
+        2023,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.003518415801138601,
+      "threshold": 0.3269627766638981
+    },
+    {
+      "model_id": "s3_random_forest",
+      "strategy": 3,
+      "input_years": [
+        2023,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.003488368140592989,
+      "threshold": 0.4037012345885508
+    },
+    {
+      "model_id": "s3_mlp",
+      "strategy": 3,
+      "input_years": [
+        2023,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.00011152011513898736,
+      "threshold": 0.0791629352351861
+    },
+    {
+      "model_id": "s5_logistic_regression",
+      "strategy": 5,
+      "input_years": [
+        2021,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.035158359657056375,
+      "threshold": 0.14236499593038393
+    },
+    {
+      "model_id": "s5_svm",
+      "strategy": 5,
+      "input_years": [
+        2021,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.0020359538856737137,
+      "threshold": 0.11256391329766892
+    },
+    {
+      "model_id": "s5_random_forest",
+      "strategy": 5,
+      "input_years": [
+        2021,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.00016054325989229372,
+      "threshold": 0.4683245089210958
+    },
+    {
+      "model_id": "s5_mlp",
+      "strategy": 5,
+      "input_years": [
+        2021,
+        2025
+      ],
+      "prediction_year": 2026,
+      "predicted_class": 0,
+      "score": 0.004740965211379011,
+      "threshold": 0.12952644767441898
+    }
+  ],
+  "verified_browser_exports": [
+    "experiments/ui-prediction-first/VNM-prediction-default.json",
+    "experiments/ui-prediction-first/VNM-prediction-svm.json"
+  ],
+  "full_audit_local_only": "experiments/vnm-audit/audit.json contains owner-provided financial cells and is intentionally Git-ignored. Regenerate with scripts/audit_vnm.py --browser-exports when the required actual sources exist."
+}

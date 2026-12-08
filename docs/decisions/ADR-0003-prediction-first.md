@@ -1,0 +1,15 @@
+# ADR-0003: Prioritize next-year bankruptcy results and explicit annual-source support
+
+Date: 2026-12-08. Status: accepted; directly requested by owner. Supersedes ADR-0002's earlier five-destination presentation order, not its financial/model integrity contracts.
+
+Context: the owner found the analysis-first UI too complex and could not identify the next-year bankruptcy result. Four VNM quarters could be analyzed but could not satisfy annual model inputs. A generic warning left the user without a clear route to the core project objective.
+
+Decision: three destinations: Dự báo phá sản (entry/upload/result), Cơ sở tài chính (secondary supporting ratios/reports), Nghiên cứu mô hình (academic evidence). One upload/preparation action; automatically run a compatible selected fitted pipeline when inputs are valid. Show company, target year, class, defined model score/threshold and actual input period before detailed charts. Keep controls collapsed; model/history choices use direct radio choices. Reasons refer to actual ratio/year values; six ratios and source records are available within the result. Comparisons persist across normal rerenders. Changes of model/data/reference invalidate cached results; quarterly/future records do not enter annual feature contexts.
+
+Public annual support: locally acquired source-backed HSX:VNM 2020–2025 is eligible for S1/S3/S5. When the owner uploads VNM quarterly-only data, offer an explicit button to add these separate annual periods and predict for VNM. Match a unique ticker, preserve source_company_id/source_reference and actual/derived provenance, normalize known VND units, retain all original quarterly values/unknown units, and never replace a user-owned annual period. Unknown source/entity or incompatible periods remain blocked. No source fetch/upload to an external service occurs during this action.
+
+Default selection: choose the longest complete eligible history as a product default, then the highest validation AP algorithm within that same strategy. Never claim the longer window wins across different cohorts. All models/thresholds and six formulas remain unchanged, so retraining is unnecessary. Scores remain US research-cohort estimates, not verified Vietnam bankruptcy probabilities. Source supplementation does not create recent Vietnam bankruptcy training labels.
+
+Alternatives rejected: putting financial reports before the result (does not address owner task), turning quarterly records into annual samples (invalid), assigning a credit rating or a fixed prediction (unvalidated/fabricated), silently replacing the uploaded company with PNJ (obscures the user's VNM case), overwriting actual owner annual data with public data (destroys provenance).
+
+Verification: service/UI tests plus real Chrome/Playwright VNM file upload, quarterly-ineligible state, explicit annual-source action, actual 2026 VNM result from 2021–2025 ratios/opening 2020, model switch without upload, supporting annual/quarter views, model comparison and research page. Artifacts: experiments/ui-prediction-first. Native OS dialogs, mobile and exact reference-pixel parity are not claimed.

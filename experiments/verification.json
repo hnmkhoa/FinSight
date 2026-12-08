@@ -1,0 +1,49 @@
+{
+  "verified_at_utc": "2026-12-08T00:15:40.699527+00:00",
+  "python": "3.14.6 (main, Jun 23 2026, 15:20:04) [MSC v.1944 64 bit (AMD64)]",
+  "checks": [
+    {
+      "command": "python -m compileall -q src app scripts",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": "python -m pip check",
+      "exit_code": 0,
+      "stdout": "No broken requirements found.\n",
+      "stderr": ""
+    },
+    {
+      "command": "python scripts/evaluate_models.py",
+      "exit_code": 0,
+      "stdout": "Verified 12 model artifacts and frozen test-metric records.\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -m pytest -q --junitxml=experiments/pytest-results.xml",
+      "exit_code": 0,
+      "stdout": "...............................................                          [100%]\n============================== warnings summary ===============================\ntests/test_import.py::test_supported_real_content_formats[financial_binary.xls]\n  C:\\Project\\FinSight\\src\\finsight\\importers.py:77: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.\n    return list(pd.read_excel(BytesIO(content), sheet_name=None, engine=\"xlrd\").values())\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n47 passed, 1 warning in 7.82s\n",
+      "stderr": ""
+    }
+  ],
+  "pytest": {
+    "tests": "47",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "7.820"
+  },
+  "http_health": {
+    "url": "http://127.0.0.1:8501",
+    "status": 200,
+    "body": "ok"
+  },
+  "browser_visual": {
+    "status": "PASSED",
+    "artifact": "experiments/ui-prediction-first/browser-results.json",
+    "current_ui_hashes_match": true,
+    "scope": "Real headless desktop Chrome upload/source supplementation/prediction/model switch/evidence/research workflow, with saved screenshots. Mobile, exact reference parity and native OS file dialog are outside this check."
+  },
+  "clean_machine": "NOT_EXECUTED: fresh local Windows venv and idempotent setup were executed, but no independent clean clone/Linux machine."
+}

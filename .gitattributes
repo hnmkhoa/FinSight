@@ -1,0 +1,18 @@
+# Consistent text in the repository, including on Windows.
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.toml text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.xls binary
+*.xlsx binary
+*.parquet binary
+*.joblib binary
+*.zip binary

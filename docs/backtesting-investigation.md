@@ -1,0 +1,11 @@
+# Vietnamese historical-case investigation
+
+Investigated official exchange/court-domain searches on 2026-12-07, including court public judgments and HNX/HOSE disclosures. This was a bounded initial investigation, not a comprehensive legal-events database.
+
+A relevant primary disclosure is the [signed VIMC board resolution published through HNX](https://owa.hnx.vn/ftp/cims/2025/9_W3/000000015424787_signed.365_CBTT.pdf). Its second page identifies a court bankruptcy decision concerning **Vinashinlines**, dated 2025-05-05, while the resolution addresses VIMC's guarantee obligations. The [HNX notice](https://hnx.vn/vi-vn/m-upcom/tin-tuc/Cong%20bo%20thong%20tin%20Quyet%20dinh%20pha%20san%20Doanh%20nghiep%20Vinashinlines-564816-1.html) is dated 2025-05-28; full notice loading failed through the web tool.
+
+Eligibility decision: do not attach that event to the listed disclosure issuer MVN or its consolidated financial statements. The primary document concerns a different named legal entity. Compatible standalone Vinashinlines annual statements with the six financial fields, opening balances, pre-event publication cutoff and observation evidence were not acquired. Therefore it remains an investigated but **ineligible** model-backtesting case, not a predicted Vietnam result. Court finality/later procedural developments were not independently audited. No financial series, negative outcome or prediction is fabricated to fill the gap.
+
+Owner POM reports show weak/negative financial values and missing annual coverage, not a legal bankruptcy label. VNM reports are quarterly; neither report establishes a complete observed nonbankruptcy horizon. HOSE delisting disclosures and generic company charter clauses returned by searches are not bankruptcy events and are not used as targets. No negative label is assigned solely because a search did not return a bankruptcy event.
+
+Completed alternative: twenty anonymous source-labelled US test-company demonstrations, selected before observing correctness, using explicit research anchors and cut financial histories. They remain within the existing independent test cohort, not new external validation. Future Vietnamese cases require entity-level event verification, legally sourced standalone accounts, publication timing, an observed full one-year outcome interval and independence from model selection.

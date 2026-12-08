@@ -1,0 +1,62 @@
+[
+  {
+    "model_id": "s1_logistic_regression",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s1_svm",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s1_random_forest",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s1_mlp",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s3_logistic_regression",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s3_svm",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s3_random_forest",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s3_mlp",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s5_logistic_regression",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s5_svm",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s5_random_forest",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  },
+  {
+    "model_id": "s5_mlp",
+    "artifact_verified": true,
+    "metrics_reproduced": true
+  }
+]

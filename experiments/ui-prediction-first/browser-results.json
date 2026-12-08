@@ -1,0 +1,70 @@
+{
+  "started_at_utc": "2026-12-08T00:12:30.506420+00:00",
+  "url": "http://127.0.0.1:8501",
+  "input": "VNM_BCTC_Tom_Tat.xls",
+  "input_sha256": "de1b713c8bd7ce998898def52514e0527b9468618eceae07a3a3563322c06f22",
+  "steps": [
+    {
+      "name": "01-prediction-entry",
+      "screenshot": "experiments/ui-prediction-first/01-prediction-entry.png"
+    },
+    {
+      "name": "02-vnm-quarterly-needs-annual",
+      "screenshot": "experiments/ui-prediction-first/02-vnm-quarterly-needs-annual.png"
+    },
+    {
+      "name": "03-vnm-bankruptcy-prediction",
+      "screenshot": "experiments/ui-prediction-first/03-vnm-bankruptcy-prediction.png"
+    },
+    {
+      "name": "04-six-ratios-and-source",
+      "screenshot": "experiments/ui-prediction-first/04-six-ratios-and-source.png"
+    },
+    {
+      "name": "05-four-model-comparison",
+      "screenshot": "experiments/ui-prediction-first/05-four-model-comparison.png"
+    },
+    {
+      "name": "06-switched-to-svm",
+      "screenshot": "experiments/ui-prediction-first/06-switched-to-svm.png"
+    },
+    {
+      "name": "07-supporting-annual-financials",
+      "screenshot": "experiments/ui-prediction-first/07-supporting-annual-financials.png"
+    },
+    {
+      "name": "08-uploaded-quarters-preserved",
+      "screenshot": "experiments/ui-prediction-first/08-uploaded-quarters-preserved.png"
+    },
+    {
+      "name": "09-model-research",
+      "screenshot": "experiments/ui-prediction-first/09-model-research.png"
+    }
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "ui_source_sha256": {
+    "app/main.py": "b03769ab7b4355b9bd9edd04f96434e37a35630a433374925afeef53be4f9a1f",
+    "app/prediction_view.py": "130c7f271285148e540c188440a3ba30ebc33377139fc65ed1a28fdeffd2a1ae",
+    "app/supporting_views.py": "2acd8732545e5f4ab1c80e6172f1742a17b263f7cf8ad1a9692b5449776565e5",
+    "src/finsight/workflow.py": "6bfdc54de7120bedc0ac6e9f6b7b6f4c0c38a3fd98f431fcf555926c41412ed0"
+  },
+  "browser": "Chrome 158.0.8127.108",
+  "default_prediction": {
+    "company_id": "VNM",
+    "model_id": "s5_random_forest",
+    "strategy": 5,
+    "prediction_year": 2026,
+    "input_years": [
+      2021,
+      2025
+    ],
+    "predicted_class": 0,
+    "score": 0.00016054325989229372,
+    "threshold": 0.4683245089210958
+  },
+  "model_switch_without_upload": true,
+  "status": "PASSED",
+  "source_unchanged": true,
+  "finished_at_utc": "2026-12-08T00:12:41.139414+00:00"
+}

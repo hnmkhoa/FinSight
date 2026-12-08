@@ -1,0 +1,2 @@
+# Optional real-browser QA; installed Google Chrome is used, no browser download.
+playwright==1.65.3

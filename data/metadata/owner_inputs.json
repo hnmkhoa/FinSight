@@ -1,0 +1,38 @@
+[
+  {
+    "path": "POM_BCTC_Tom_Tat.xls",
+    "bytes": 11488,
+    "sha256": "86a3e033d62f1679447e1cb0638a187ec41cfdf291da5ead018ecdce7d6dc0df",
+    "origin": "owner-provided local input; preserve original; no external publication authorized"
+  },
+  {
+    "path": "VNM_BCTC_Tom_Tat.xls",
+    "bytes": 10762,
+    "sha256": "de1b713c8bd7ce998898def52514e0527b9468618eceae07a3a3563322c06f22",
+    "origin": "owner-provided local input; preserve original; no external publication authorized"
+  },
+  {
+    "path": "references/ui/Ảnh ChatGPT 21_36_59 7 thg 12, 2026-1.png",
+    "bytes": 1626310,
+    "sha256": "936754cecf7193c44299ba96fab7db8267be84d35657736864a44d6630f5913e",
+    "origin": "owner-provided local input; preserve original; no external publication authorized"
+  },
+  {
+    "path": "references/ui/Ảnh ChatGPT 21_37_00 7 thg 12, 2026-2.png",
+    "bytes": 1207948,
+    "sha256": "d7aaf37cb713e8fe0ef31a297189de1ae3a5a5f535c84dce2e719ab59d925870",
+    "origin": "owner-provided local input; preserve original; no external publication authorized"
+  },
+  {
+    "path": "references/ui/Ảnh ChatGPT 21_37_01 7 thg 12, 2026-3.png",
+    "bytes": 1634844,
+    "sha256": "877dca52fd73fe8db07ab4ae4d328fa7423a667f95410cea634a1ead786d5172",
+    "origin": "owner-provided local input; preserve original; no external publication authorized"
+  },
+  {
+    "path": "references/ui/Ảnh ChatGPT 21_37_02 7 thg 12, 2026-4.png",
+    "bytes": 1653879,
+    "sha256": "44202ec1c3bc411b60755497c7812089d2d162f24132f8625e8f99af0b2481f0",
+    "origin": "owner-provided local input; preserve original; no external publication authorized"
+  }
+]

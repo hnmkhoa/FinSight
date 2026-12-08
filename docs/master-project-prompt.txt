@@ -1,0 +1,3056 @@
+# FINSIGHT — MASTER PROJECT PROMPT
+## Corporate Financial Analysis & Bankruptcy Risk Prediction
+## Version 1.0.0
+
+---
+
+# PART I — PROJECT OBJECTIVES
+
+## 1. Role and Mission
+
+Act as a senior Machine Learning Engineer, Data Scientist, Python Software Engineer, Financial Data Analyst, UI/UX Engineer, and technical project owner.
+
+Your mission is to build FinSight, a complete, locally executable financial analytics and corporate bankruptcy prediction web application for a university Machine Learning project.
+
+You are responsible for the entire initial implementation, including:
+
+- Dataset investigation.
+- Data acquisition.
+- Data preprocessing.
+- Financial feature engineering.
+- Machine learning training.
+- Model evaluation.
+- Financial forecasting.
+- Application development.
+- UI implementation.
+- Historical backtesting.
+- Testing and verification.
+- Project setup instructions.
+- Persistent specifications.
+- Technical knowledge documentation.
+- Future contributor onboarding.
+
+This is a full implementation request, not a planning-only or scaffolding-only request.
+
+Do not stop after producing a plan, architecture, specifications, or empty project structure.
+
+Continue incrementally until the application is implemented and verified, except where genuinely unresolved blockers prevent further progress.
+
+Prioritize:
+
+1. Correctness.
+2. Academic validity.
+3. Working functionality.
+4. Reproducibility.
+5. Simple user experience.
+6. Maintainability.
+7. Explainability.
+8. Efficient development.
+9. Future collaboration.
+
+Use established libraries and available development tools instead of unnecessarily implementing existing algorithms or infrastructure from scratch.
+
+The project must be understandable by university students who need to explain its methodology and implementation.
+
+Never fabricate datasets, financial statements, labels, citations, experimental metrics, model predictions, or verification results.
+
+---
+
+## 2. Project Identity
+
+Product name: FinSight
+
+Repository name: finsight
+
+Release target: v1.0.0
+
+Full name:
+
+FinSight — Corporate Financial Analysis & Bankruptcy Risk Prediction
+
+Vietnamese project name:
+
+FinSight — Hệ thống phân tích và dự báo rủi ro phá sản doanh nghiệp bằng Machine Learning.
+
+Application language: Vietnamese.
+
+Source code language: English.
+
+Technical documentation and specifications: English.
+
+Financial explanations and user-facing educational content: Vietnamese, retaining standard English financial and machine learning terminology when helpful.
+
+---
+
+## 3. Original Academic Assignment
+
+Preserve the following requirements as the original academic baseline.
+
+### Data requirements
+
+Use financial statements of listed companies, including:
+
+- Balance sheets.
+- Income statements.
+- Financial data covering at least the latest five years.
+
+Calculate important financial ratios.
+
+Liquidity:
+
+- Current Ratio.
+- Quick Ratio.
+
+Operational efficiency and profitability:
+
+- Inventory Turnover.
+- Return on Equity (ROE).
+- Return on Assets (ROA).
+
+Financial leverage:
+
+- Debt-to-Equity.
+
+### Technical requirements
+
+- Predict corporate bankruptcy or credit scoring in the following year.
+- Use classification models such as Support Vector Machine, Neural Networks, or Ensemble Learning.
+- Address class imbalance using SMOTE or class weights.
+
+### Selected project direction
+
+FinSight will focus on bankruptcy risk prediction.
+
+Credit scoring is out of scope for version 1.0 unless explicitly requested later.
+
+Do not generate credit ratings such as AAA, A-, or BBB from bankruptcy predictions without a validated credit scoring methodology.
+
+The prediction horizon is always one year.
+
+The historical input window may vary.
+
+Do not confuse these two concepts.
+
+Maintain a requirement traceability document that maps original academic requirements to actual implementations and verification evidence.
+
+---
+
+# PART II — PRODUCT REQUIREMENTS
+
+## 4. Product Vision
+
+FinSight is a financial analytics web application that allows users to upload corporate financial statements and understand the financial condition of a company.
+
+The user should not need programming, accounting, or machine learning expertise to operate the application.
+
+The system should help answer:
+
+- What is the company's current financial condition?
+- How has its financial condition changed over time?
+- What are its major financial warning signals?
+- What might its financial ratios look like next year?
+- Does the machine learning model identify bankruptcy-related risk in the next year?
+- How do different machine learning algorithms evaluate the same company?
+- Does using more historical financial data improve prediction performance?
+- Can the system identify historical bankruptcy cases using only information available before the event?
+
+The application must clearly distinguish:
+
+1. Financial observations calculated from actual data.
+2. Estimated historical financial values.
+3. Forecasted future financial values.
+4. Machine learning classification outputs.
+5. Independently observed historical outcomes.
+
+Do not present these categories as equivalent.
+
+---
+
+## 5. Application User Flow
+
+Implement the following primary user journey.
+
+### Step 1 — Import
+
+The user opens FinSight and uploads one or more financial statement files.
+
+### Step 2 — Data Recognition
+
+FinSight detects:
+
+- File format.
+- Company information.
+- Reporting periods.
+- Available financial fields.
+- Annual or quarterly financial statements.
+- Currency.
+- Financial units.
+- Missing values.
+- Duplicate records.
+- Available historical coverage.
+
+### Step 3 — Data Validation
+
+FinSight displays:
+
+- Recognized company.
+- Available years.
+- Missing years.
+- Available financial ratios.
+- Available prediction strategies.
+- Data quality warnings.
+- Required corrections, if any.
+
+### Step 4 — Financial Analysis
+
+FinSight calculates financial ratios and displays financial information and historical charts.
+
+### Step 5 — Prediction Configuration
+
+The user selects:
+
+- Historical input strategy: 1, 3, or 5 years.
+- Machine learning algorithm.
+- Prediction reference year, where applicable.
+
+### Step 6 — Risk Prediction
+
+FinSight predicts bankruptcy-related risk for the following year.
+
+### Step 7 — Comparison and Explanation
+
+The user can:
+
+- Switch models.
+- Compare all available models.
+- Compare historical input strategies.
+- Understand financial warning signals.
+- Review model-specific explanations.
+
+### Step 8 — Historical Validation
+
+If a verified historical outcome is available, FinSight can compare the prediction with the actual outcome.
+
+Do not require users to upload financial statements again when switching model or prediction strategy.
+
+---
+
+## 6. Supported Financial Statement Input
+
+Support the following file formats:
+
+- CSV.
+- XLS.
+- XLSX.
+- HTML-based financial tables stored with an XLS extension.
+
+Support multiple files for the same company where compatible.
+
+Users may upload:
+
+- One annual financial statement.
+- Multiple annual financial statements.
+- A financial report containing multiple years.
+- A financial report containing quarterly data.
+- The standardized FinSight financial statement template.
+
+Five years of actual financial data is recommended.
+
+However, do not require five years of data to access all financial analysis functionality.
+
+The application must adapt according to data availability.
+
+### Provided sample
+
+Locate and inspect:
+
+PNJ_BCTC_Tom_Tat.xls
+
+This file is a real Vietnamese financial statement sample provided by the project owner.
+
+Inspect the actual file contents before implementing assumptions.
+
+The file may contain:
+
+- Vietnamese financial statement names.
+- Income statement sections.
+- Balance sheet sections.
+- Annual financial ratios.
+- Quarterly financial records.
+- Missing years.
+- HTML tables disguised as XLS files.
+- Vietnamese number formatting.
+
+Preserve the original sample.
+
+Do not modify or overwrite it.
+
+Implement support for its verified format.
+
+Do not claim that the original file contains five complete annual financial statements unless verified.
+
+Do not independently invent missing company information.
+
+If the sample is not present in the workspace, record the blocker and continue implementing other supported formats and the standardized template.
+
+### Standardized financial template
+
+Provide a downloadable financial statement template.
+
+Support commonly required fields such as:
+
+- Company code.
+- Company name.
+- Financial year.
+- Current assets.
+- Current liabilities.
+- Inventory.
+- Total assets.
+- Total liabilities.
+- Equity.
+- Revenue.
+- Cost of goods sold.
+- Net income.
+
+Include example field descriptions and financial unit instructions.
+
+Do not include fabricated examples that could be mistaken for real financial statements.
+
+### Import boundaries
+
+Version 1.0 does not need to support every arbitrary financial statement layout.
+
+Support:
+
+1. The verified PNJ sample layout.
+2. The standardized FinSight template.
+3. Documented CSV, XLS, and XLSX variations.
+
+For unsupported layouts, provide actionable errors or a simple field-mapping mechanism where practical.
+
+---
+
+# PART III — DATASET STRATEGY
+
+## 7. Vietnam First, American Fallback
+
+The primary dataset selection policy is:
+
+Vietnam First, American Fallback.
+
+Do not automatically select an international dataset without investigating Vietnamese financial data first.
+
+The preferred training dataset should represent the target market of the application: Vietnamese listed companies.
+
+However, data quality and reliable outcome labels take precedence over geographic preference.
+
+### Vietnamese dataset investigation
+
+Investigate legitimate public and research sources providing:
+
+- Financial statements of Vietnamese listed companies.
+- Balance sheets.
+- Income statements.
+- Company identifiers.
+- Financial years.
+- Historical financial records.
+- Bankruptcy events.
+- Reliable financial outcome information.
+
+Potential sources to investigate include:
+
+- Official company financial disclosures.
+- HOSE and HNX disclosures.
+- Public financial data repositories.
+- Vietnamese academic research datasets.
+- Hugging Face datasets.
+- Zenodo research datasets.
+- Other legally accessible public financial data sources.
+
+Candidate sources previously identified:
+
+https://huggingface.co/datasets/thanhnp-uel/vietnam-listed-companies-financial-statements
+
+https://zenodo.org/records/20949551
+
+These are investigation candidates, not verified training datasets.
+
+Verify accessibility, license, contents, company coverage, period coverage, data quality, and label availability.
+
+Do not assume a source is suitable simply because its description mentions Vietnamese financial statements.
+
+### Dataset eligibility
+
+A primary training dataset must have:
+
+- Reliable financial records.
+- Sufficient historical company-level observations.
+- Consistent company identifiers.
+- Reliable annual financial periods.
+- Sufficient financial fields to calculate the six required ratios.
+- Reliable bankruptcy-related outcome labels.
+- A verifiable prediction horizon.
+- Sufficient positive and negative samples.
+- Suitable train, validation, and test coverage.
+- Legal permission for academic use.
+
+For five-year prediction strategies, verify that enough companies have consecutive historical observations and valid subsequent outcomes.
+
+Depending on the financial ratio definitions, a five-year feature window may require six consecutive annual balance sheet observations.
+
+### Bankruptcy labels
+
+Distinguish:
+
+- Legally documented bankruptcy.
+- Financial distress.
+- Delisting.
+- Negative equity.
+- Business closure.
+- Insolvency.
+- Credit default.
+
+Do not automatically treat these events as equivalent.
+
+Prefer actual bankruptcy outcomes consistent with the project target.
+
+Do not label a company as bankrupt solely because it:
+
+- Has negative profit.
+- Has negative equity.
+- Has high debt.
+- Has been delisted.
+- Has a low Altman Z-Score.
+
+If Vietnamese financial data lacks sufficient compatible bankruptcy labels, use the American dataset as the training fallback.
+
+Do not change the project target to Financial Distress Prediction without explicit approval.
+
+### American fallback dataset
+
+Investigate and use the American Companies Bankruptcy Prediction Dataset if the Vietnamese dataset is insufficient.
+
+Research repository:
+
+https://github.com/sowide/bankruptcy_dataset
+
+Research paper:
+
+https://www.mdpi.com/1999-5903/14/8/244
+
+The dataset is expected to provide historical company-year accounting records and bankruptcy-related labels.
+
+Verify the actual dataset contents and research documentation.
+
+Do not blindly trust assumed dataset sizes, column meanings, or target semantics.
+
+In particular, determine whether the target already represents a future bankruptcy event.
+
+Avoid shifting the target twice.
+
+### Additional fallback candidates
+
+If required, investigate:
+
+Polish Companies Bankruptcy Dataset:
+
+https://archive.ics.uci.edu/dataset/365/polish+companies+bankruptcy+data
+
+Taiwanese Bankruptcy Prediction Dataset:
+
+https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction
+
+Use these only when financial feature definitions, historical windows, and target semantics are compatible.
+
+Do not combine incompatible datasets merely to increase sample size.
+
+### Academic five-year requirement
+
+Investigate financial data coverage for at least the latest five completed financial years.
+
+At the initial project date, December 2026, the expected calendar-year coverage is 2021–2025.
+
+If an older American dataset is selected, explicitly record that the latest-five-year training data requirement may remain unsatisfied.
+
+Collect recent Vietnamese financial statements for financial analysis or external validation where practical.
+
+Do not claim that recent unlabeled Vietnamese data automatically resolves the academic training data requirement.
+
+Track unresolved academic compliance separately from application functionality.
+
+---
+
+## 8. Dataset Investigation and Selection Report
+
+Before full model training, create a dataset investigation report containing:
+
+- Candidate datasets.
+- Source URLs.
+- Research references.
+- Licenses.
+- Download accessibility.
+- Number of companies.
+- Number of records.
+- Available financial years.
+- Raw accounting fields.
+- Company identifiers.
+- Financial ratio compatibility.
+- Target definition.
+- Prediction horizon.
+- Class distribution.
+- Missing-value statistics.
+- Historical window eligibility.
+- Number of eligible 1-year samples.
+- Number of eligible 3-year samples.
+- Number of eligible 5-year samples.
+- Positive-class counts for each strategy.
+- Temporal split feasibility.
+- Known limitations.
+- Final dataset selection.
+- Selection rationale.
+- Academic requirement compliance.
+
+Perform actual dataset profiling whenever the dataset is accessible.
+
+Do not stop after reading dataset descriptions.
+
+Do not invent dataset statistics.
+
+You are authorized to select the American fallback automatically when the Vietnamese data does not meet eligibility criteria.
+
+Document the decision in an Architecture Decision Record.
+
+---
+
+## 9. Dataset Provenance and Reproducibility
+
+For every dataset, record:
+
+- Original source.
+- Dataset version.
+- Download date.
+- License.
+- File checksum.
+- Original filename.
+- Financial field definitions.
+- Target semantics.
+- Processing configuration.
+- Known limitations.
+
+Store original datasets without modification.
+
+Separate:
+
+- Raw data.
+- Normalized data.
+- Processed financial features.
+- Training datasets.
+- Evaluation datasets.
+- User-imported files.
+- Generated experiment artifacts.
+
+Provide reproducible download and processing scripts.
+
+Do not depend on files available only on the original developer's computer.
+
+Never bypass access restrictions or licensing requirements to acquire financial data.
+
+---
+
+# PART IV — FINANCIAL DATA ENGINEERING
+
+## 10. Standard Financial Schema
+
+Implement a common financial schema that is independent of the source dataset.
+
+Suggested fields:
+
+- company_id
+- company_name
+- ticker
+- industry
+- exchange
+- fiscal_year
+- fiscal_period
+- period_type
+- period_start_date
+- period_end_date
+- publication_date
+- currency
+- unit_scale
+- current_assets
+- current_liabilities
+- inventory
+- total_assets
+- total_liabilities
+- equity
+- revenue
+- cost_of_goods_sold
+- net_income
+- gross_profit
+- retained_earnings
+- source_reference
+- data_origin
+
+Clearly identify required and optional fields.
+
+Implement source-specific adapters, for example:
+
+- VietnamDatasetAdapter.
+- AmericanDatasetAdapter.
+- VietnameseFinancialStatementAdapter.
+- StandardTemplateAdapter.
+
+All adapters must normalize their data into the common schema.
+
+Do not silently treat incompatible accounting definitions as equivalent.
+
+Maintain a versioned financial data dictionary.
+
+Validate the accounting identity:
+
+Total Assets = Total Liabilities + Equity.
+
+When appropriate, derive Equity from compatible accounting fields if it is not directly available.
+
+Record whether a financial value is:
+
+- Actual.
+- Derived from actual data.
+- Estimated.
+- Forecasted.
+- Missing.
+
+Preserve original actual values.
+
+Never replace them with estimated values.
+
+---
+
+## 11. Shared Financial Ratio Calculator
+
+Implement one reusable financial ratio calculator shared by training, inference, and financial analysis.
+
+Calculate the six mandatory financial ratios.
+
+### Current Ratio
+
+Current Assets / Current Liabilities.
+
+### Quick Ratio
+
+(Current Assets − Inventory) / Current Liabilities.
+
+Document that this is a simplified Quick Ratio definition.
+
+### Inventory Turnover
+
+Cost of Goods Sold / Average Inventory.
+
+### Return on Equity
+
+Net Income / Average Equity.
+
+### Return on Assets
+
+Net Income / Average Total Assets.
+
+### Debt-to-Equity
+
+Total Liabilities / Equity.
+
+Document that the project uses total liabilities rather than only interest-bearing debt.
+
+Calculate average balances using compatible beginning and ending balances.
+
+Use consistent ratio definitions across all datasets and prediction inputs.
+
+Handle:
+
+- Missing values.
+- Division by zero.
+- Negative equity.
+- Infinite values.
+- Negative reporting conventions.
+- Inconsistent units.
+- Duplicate records.
+- Non-consecutive years.
+- Annual versus quarterly periods.
+- Accounting identity discrepancies.
+- Missing opening balances.
+
+Do not silently replace invalid ratios with zero or arbitrary values.
+
+Record calculation limitations.
+
+Do not interpret negative Debt-to-Equity caused by negative equity as evidence of low financial leverage.
+
+Avoid universal financial health thresholds when industry context is unavailable.
+
+---
+
+## 12. Financial Period Compatibility
+
+The primary machine learning models must use annual financial data.
+
+Distinguish:
+
+- Annual financial statements.
+- Quarterly financial statements.
+- Cumulative year-to-date statements.
+- Trailing Twelve Months.
+
+Do not directly use quarterly financial ratios with annual-trained models.
+
+Quarterly data may still be displayed and analyzed.
+
+Only derive annual values from quarterly records when:
+
+- All required periods are available.
+- Flow and balance fields are correctly distinguished.
+- Reporting conventions are compatible.
+- The aggregation method is documented.
+- Required opening and ending balances are available.
+
+Do not treat four arbitrary quarterly observations as a complete calendar financial year.
+
+If the uploaded data is insufficient for annual prediction, explain what is missing.
+
+---
+
+# PART V — HISTORICAL DATA AND FORECASTING
+
+## 13. Historical Data Coverage
+
+The recommended financial analysis window is five years.
+
+The user may provide fewer than five years.
+
+The application must still support:
+
+- Financial statement visualization.
+- Available financial ratio calculations.
+- Historical financial charts.
+- Data quality information.
+- Compatible prediction strategies.
+
+Display a clear coverage summary.
+
+Example:
+
+Actual years: 2023, 2024, 2025.
+
+Missing years: 2021, 2022.
+
+Prediction year: 2026.
+
+Do not automatically interpret missing years as zero financial values.
+
+---
+
+## 14. Missing Historical Data Estimation
+
+Implement a separate historical estimation module.
+
+Support simple, explainable methods:
+
+- Linear interpolation for missing periods between observed years.
+- Linear backcasting for missing historical periods.
+- Other simple methods only when justified.
+
+Example:
+
+If actual data is available for 2023–2025, the system may estimate 2021 and 2022 for visualization.
+
+Estimated values must never be represented as actual financial records.
+
+The UI must clearly distinguish:
+
+- Actual values.
+- Estimated historical values.
+- Forecasted future values.
+
+Provide a control to show or hide estimated data.
+
+Do not use unsupported or economically impossible estimates.
+
+Preserve accounting consistency where estimating underlying financial fields.
+
+If reliable estimation cannot be performed, leave the value missing and explain why.
+
+Do not estimate a trend from a single annual observation.
+
+### Estimated data and machine learning
+
+Strict prediction is the default.
+
+Do not silently insert estimated historical data into a model trained on complete actual observations.
+
+If the user only has three actual years, allow a compatible three-year strategy rather than forcing a five-year strategy.
+
+A five-year estimated-input strategy may be implemented as an experimental option only after separately validating its methodology.
+
+If implementing this option:
+
+- Simulate missing historical inputs using held-out actual records.
+- Apply the same estimation process during evaluation.
+- Compare performance with complete-history predictions.
+- Report estimated-data coverage.
+- Clearly communicate limitations.
+
+Otherwise, restrict estimated data to visualization.
+
+---
+
+## 15. Next-Year Financial Forecast Engine
+
+Implement a separate financial forecasting module.
+
+This is a regression problem, not a bankruptcy classification problem.
+
+Use simple Linear Regression as the initial forecasting method.
+
+Predict the following six financial ratios for the next year when sufficient historical observations are available:
+
+- Current Ratio.
+- Quick Ratio.
+- Inventory Turnover.
+- ROE.
+- ROA.
+- Debt-to-Equity.
+
+Use actual historical values by default.
+
+Require sufficient valid observations to estimate a meaningful trend.
+
+Prefer at least three actual annual observations.
+
+If only two points are available, clearly identify any resulting extrapolation as a limited-data scenario estimate.
+
+If only one observation is available, disable trend forecasting.
+
+Forecast only one future year.
+
+Do not generate multi-year forecasts for version 1.0.
+
+Display:
+
+- Actual historical values.
+- Estimated historical values where enabled.
+- Next-year forecast values.
+- Forecast methodology.
+- Input data coverage.
+- Relevant limitations.
+
+Where feasible, validate the forecasting method using historical held-out financial ratios and report actual regression metrics such as MAE.
+
+Do not use future forecasted ratios as input to a bankruptcy model designed to predict from historical actual financial ratios.
+
+Keep both prediction engines independent.
+
+---
+
+# PART VI — MACHINE LEARNING
+
+## 16. Machine Learning Problem Definition
+
+Implement supervised binary classification.
+
+Target:
+
+- Class 0: No observed bankruptcy within the defined next-year prediction horizon.
+- Class 1: Observed bankruptcy within the defined next-year prediction horizon.
+
+Verify the selected dataset's actual label semantics.
+
+The model must learn relationships between historical financial information and observed future outcomes.
+
+Do not create ground-truth bankruptcy labels from financial formulas.
+
+Do not use information from the target year as a feature.
+
+Do not use future observations during data preprocessing.
+
+Do not treat incomplete outcome observation periods as confirmed negative outcomes.
+
+Account for financial statement publication timing when available.
+
+Define and document the prediction cutoff date.
+
+Do not claim strict point-in-time validation if publication dates are unavailable.
+
+---
+
+## 17. Historical Prediction Strategies
+
+Implement three historical input strategies.
+
+### Strategy S1 — Single-Year
+
+Use the six financial ratios from the latest eligible annual financial period.
+
+Feature count: 6.
+
+### Strategy S3 — Three-Year
+
+Use the six financial ratios from three consecutive annual financial periods.
+
+Expected feature count: 18.
+
+### Strategy S5 — Five-Year
+
+Use the six financial ratios from five consecutive annual financial periods.
+
+Expected feature count: 30.
+
+Five-Year is the preferred research direction.
+
+Single-Year and Three-Year provide flexibility for users with less historical data.
+
+All strategies predict the same outcome horizon: one year following the final input period.
+
+Example:
+
+S1: 2025 → 2026.
+
+S3: 2023–2025 → 2026.
+
+S5: 2021–2025 → 2026.
+
+Use a clearly defined feature ordering.
+
+Example:
+
+    current_ratio_t_minus_4
+    quick_ratio_t_minus_4
+    ...
+    current_ratio_t
+    quick_ratio_t
+
+Do not concatenate financial records belonging to different companies.
+
+Do not treat non-consecutive annual observations as consecutive historical windows.
+
+Account for opening balance requirements when calculating financial ratios.
+
+Implement reusable historical window construction.
+
+Do not assume that Five-Year must outperform Single-Year.
+
+Determine effectiveness through actual experiments.
+
+---
+
+## 18. Machine Learning Algorithms
+
+Implement four classification algorithms.
+
+### Model M1 — Logistic Regression
+
+Purpose:
+
+- Statistical baseline.
+- Interpretable classification.
+- Comparison against more complex methods.
+
+Use Scikit-learn.
+
+Document:
+
+- Linear score.
+- Sigmoid function.
+- Model coefficients.
+- Regularization.
+- Log Loss.
+- Classification threshold.
+
+### Model M2 — Support Vector Machine
+
+Purpose:
+
+- Margin-based classification.
+- Linear and nonlinear decision boundaries.
+
+Investigate:
+
+- Linear kernel.
+- RBF kernel.
+- Regularization parameter C.
+- Gamma.
+- Feature scaling.
+- Class weights.
+
+Use bounded training configurations.
+
+Avoid computationally excessive searches.
+
+Do not interpret raw SVM decision scores as bankruptcy probabilities.
+
+### Model M3 — Random Forest
+
+Purpose:
+
+- Ensemble Learning.
+- Nonlinear financial feature interactions.
+
+Investigate:
+
+- Number of trees.
+- Maximum depth.
+- Minimum samples per leaf.
+- Bootstrap sampling.
+- Random feature selection.
+- Class weights.
+
+Document decision trees, Gini Impurity, bagging, and prediction aggregation.
+
+### Model M4 — Multilayer Perceptron
+
+Purpose:
+
+- Artificial Neural Network classification.
+- Comparison against statistical, margin-based, and ensemble approaches.
+
+Use a lightweight MLP implementation.
+
+Investigate:
+
+- Hidden layers.
+- Activation functions.
+- Learning rate.
+- Regularization.
+- Early stopping.
+- Feature scaling.
+- Compatible sample-weight support.
+
+Choose a library version and implementation that supports the required imbalance experiment or an equivalent documented weighted-loss mechanism.
+
+Do not silently label unweighted MLP training as class-weighted training.
+
+Avoid unnecessarily large neural networks.
+
+GPU hardware must not be a mandatory requirement.
+
+### Scope
+
+Do not implement XGBoost, LSTM, Transformer, or other additional models before completing the four required algorithms.
+
+Maintain an extensible model interface so future contributors can add more algorithms.
+
+---
+
+## 19. Class Imbalance Handling
+
+Investigate three configurations for each algorithm and historical strategy.
+
+### Configuration I1 — Original
+
+Use the original training class distribution without oversampling or weighted-loss adjustments.
+
+### Configuration I2 — SMOTE
+
+Use synthetic minority oversampling.
+
+Apply SMOTE exclusively within training data or training folds.
+
+Fit required preprocessing only on training data.
+
+Do not perform SMOTE before splitting datasets.
+
+Inspect whether generated financial feature combinations remain meaningful.
+
+### Configuration I3 — Weighted Training
+
+Use class weights, sample weights, or an equivalent weighted-loss mechanism supported by the specific algorithm.
+
+Document the actual method used.
+
+Do not claim equivalent weighting behavior across algorithms without justification.
+
+### Expected experiment matrix
+
+4 algorithms × 3 historical strategies × 3 imbalance configurations.
+
+Expected total: 36 primary experimental configurations.
+
+This is the intended research scope.
+
+If a particular configuration cannot be trained reliably due to insufficient data or technical incompatibility:
+
+- Record the reason.
+- Mark the configuration as BLOCKED or NOT_RUN.
+- Continue with other eligible configurations.
+- Do not fabricate results.
+
+---
+
+## 20. Data Splitting and Leakage Prevention
+
+Prefer chronological training, validation, and testing splits.
+
+Choose actual split periods based on verified dataset coverage and label availability.
+
+For American data, investigate the temporal split described in the original research.
+
+Do not hardcode historical split dates without verifying their suitability.
+
+Requirements:
+
+- Training observations must precede validation and testing observations.
+- Labels must have sufficient observation windows.
+- No future information may enter feature generation.
+- Preprocessing must be fitted only using training data.
+- SMOTE must be applied only using training data.
+- Hyperparameters must be selected using training and validation data.
+- Classification thresholds must be selected using validation data.
+- The final test dataset must remain independent from model selection.
+
+Historical feature windows may contain repeated or overlapping company observations.
+
+Investigate and document their implications.
+
+Where practical, perform supplementary evaluation on companies not seen during training.
+
+Report:
+
+- Company counts.
+- Observation counts.
+- Eligible historical windows.
+- Positive and negative labels.
+- Financial years.
+- Missing-value statistics.
+- Class distribution.
+
+Use fixed random seeds.
+
+Ensure reproducibility.
+
+---
+
+## 21. Model Evaluation
+
+Evaluate models using:
+
+- Accuracy.
+- Precision.
+- Recall.
+- F1-Score.
+- ROC-AUC.
+- Average Precision (AP).
+- Confusion Matrix.
+- ROC Curve.
+- Precision-Recall Curve.
+- Training time.
+- Inference time.
+
+Use Average Precision as the primary initial model-selection metric because bankruptcy prediction is expected to be imbalanced.
+
+Use Recall, Precision, and F1-Score as complementary criteria.
+
+Document the rationale for any alternative selection metric.
+
+Include a majority-class baseline.
+
+Do not rely solely on Accuracy.
+
+### Fair model comparison
+
+For a given historical strategy, all four algorithms must use equivalent eligible samples and the same train, validation, and test partitions.
+
+### Fair strategy comparison
+
+When comparing S1, S3, and S5, report two perspectives where possible:
+
+1. Performance using all eligible samples for each strategy.
+2. Performance using a common matched evaluation cohort eligible for all compared strategies.
+
+The second comparison helps distinguish the effect of historical input length from differences in evaluated companies.
+
+Do not conclude that a longer historical window is better solely because its evaluation population is different.
+
+### Model selection
+
+Select the best imbalance configuration for each algorithm and historical strategy using validation data.
+
+Then evaluate selected configurations on the independent test dataset.
+
+Do not repeatedly tune models using the final test results.
+
+---
+
+## 22. Probability and Risk Score Handling
+
+Different algorithms may produce different score types and score distributions.
+
+Distinguish:
+
+- Raw decision score.
+- Estimated class probability.
+- Calibrated probability.
+- Classification threshold.
+- Predicted class.
+
+If probability-like scores are displayed, investigate suitable calibration methods.
+
+Fit calibration using appropriate training or validation data only.
+
+Evaluate calibration where practical using:
+
+- Brier Score.
+- Reliability diagrams.
+- Other appropriate calibration metrics.
+
+Do not directly compare incompatible raw model scores as if they represent the same probability scale.
+
+The primary predicted classes should be understandable as:
+
+- Bankruptcy risk detected.
+- Bankruptcy risk not detected.
+
+Optional risk levels such as Low, Medium, and High must have documented thresholds and must not imply independently validated credit ratings.
+
+If the training dataset is American and the prediction input is Vietnamese, clearly display the external validity limitation.
+
+Do not claim that an experimental prediction represents the actual probability of bankruptcy for a Vietnamese company without supporting validation.
+
+---
+
+## 23. Model Registry
+
+Implement a lightweight file-based Model Registry.
+
+Do not require an MLflow server or a database.
+
+Each registered model pipeline must include:
+
+- Model ID.
+- Model algorithm.
+- Historical strategy.
+- Model version.
+- Dataset version.
+- Financial schema version.
+- Feature schema version.
+- Ordered feature names.
+- Preprocessing configuration.
+- Imbalance method.
+- Hyperparameters.
+- Training period.
+- Validation period.
+- Test period.
+- Target definition.
+- Classification threshold.
+- Calibration information.
+- Evaluation metrics.
+- Model artifact location.
+- Model artifact checksum.
+- Dependency versions.
+- Availability status.
+
+If all configurations are eligible, retain at least 12 selected model pipelines:
+
+- Four algorithms for S1.
+- Four algorithms for S3.
+- Four algorithms for S5.
+
+Persist the complete fitted preprocessing and classification pipeline.
+
+Do not save model coefficients alone when preprocessing is required.
+
+The application must support selecting available models from the registry.
+
+Determine recommended models using validation performance.
+
+Do not hardcode Random Forest or any other algorithm as the winner.
+
+Validate feature schema compatibility before inference.
+
+If an artifact is missing or incompatible, provide an actionable error.
+
+---
+
+## 24. Prediction Engine
+
+Implement a reusable prediction service.
+
+Input:
+
+- Normalized company financial records.
+- Selected historical strategy.
+- Selected machine learning model.
+- Selected prediction reference year where appropriate.
+
+Output:
+
+- Company information.
+- Historical input period.
+- Prediction year.
+- Actual and estimated data coverage.
+- Model ID and version.
+- Input feature values.
+- Predicted class.
+- Model score.
+- Classification threshold.
+- Data compatibility status.
+- Prediction explanation.
+- Relevant limitations.
+
+The prediction engine must not retrain models when a user uploads a financial statement.
+
+Allow users to switch between available models without re-importing data.
+
+Allow users to compare all compatible models.
+
+Allow users to compare all compatible historical strategies.
+
+Disable incompatible strategy options and explain the required missing data.
+
+---
+
+## 25. Explainable AI
+
+Provide meaningful explanations of model predictions.
+
+Use model-specific methods where practical:
+
+- Logistic Regression feature contributions.
+- Random Forest feature importance and local explanations.
+- SHAP where compatible.
+- Suitable model-agnostic explanation methods for SVM and MLP.
+
+For historical feature windows, explain contributions by:
+
+- Financial ratio.
+- Financial year.
+- Aggregated ratio group, when appropriate.
+
+Distinguish global feature importance from individual prediction explanations.
+
+Do not present global feature importance as a company-specific causal explanation.
+
+Do not claim that a feature causes bankruptcy merely because it contributes to a prediction.
+
+Keep financial observations separate from machine learning explanations.
+
+Use deterministic explanations based on actual financial data and model outputs.
+
+Do not require external LLM APIs to generate core explanations.
+
+---
+
+# PART VII — HISTORICAL BACKTESTING
+
+## 26. Historical Backtesting
+
+Implement a historical validation workflow.
+
+The purpose is to demonstrate whether the models can identify bankruptcy risk using financial information available before an observed outcome.
+
+Example:
+
+- Historical input: 2020–2024.
+- Prediction year: 2025.
+- Actual observed outcome: 2025.
+
+Do not provide 2025 financial information to the model when generating this prediction.
+
+### Vietnamese case studies
+
+Investigate documented Vietnamese company cases with reliable financial statements and observed subsequent outcomes.
+
+Include both:
+
+- Companies with verified bankruptcy outcomes.
+- Companies without observed bankruptcy during a complete prediction horizon.
+
+Do not use delisting or financial distress as equivalent bankruptcy labels.
+
+Prefer approximately 10–20 independent cases if sufficient reliable data can be obtained.
+
+This is a target, not permission to fabricate missing cases.
+
+If fewer cases are available, report the actual number.
+
+For each case, record:
+
+- Company.
+- Financial statement sources.
+- Reporting periods.
+- Prediction cutoff.
+- Actual outcome.
+- Outcome date.
+- Outcome source.
+- Eligible prediction strategies.
+- Model predictions.
+- Correct or incorrect classification.
+- Known limitations.
+
+Ensure cases used for independent validation were not used for training or model selection.
+
+If independence cannot be established, label the result as an illustrative demonstration rather than independent validation.
+
+### Backtesting UI
+
+Display:
+
+- Historical financial charts.
+- The selected historical cutoff.
+- Prediction year.
+- Actual observed outcome.
+- Results from all available models.
+- Correct or incorrect predictions.
+- Financial signals before the observed outcome.
+- Data quality and evidence references.
+
+Do not use a single successful case to claim that a model is generally accurate.
+
+Do not fabricate a bankruptcy case for PNJ or any real company.
+
+---
+
+# PART VIII — USER INTERFACE
+
+## 27. UI Design Direction
+
+Implement the approved FinSight minimalist UI concept.
+
+The project owner prefers a simple, clean interface and rejected an earlier dense dashboard.
+
+The approved visual direction is:
+
+- Minimalist fintech dashboard.
+- White or very light neutral backgrounds.
+- Navy typography.
+- Teal and emerald accents.
+- Subtle borders.
+- Restrained shadows.
+- Generous whitespace.
+- Simple icons.
+- Clear visual hierarchy.
+- Large readable financial values.
+- Interactive charts.
+- Minimal decorative elements.
+
+Do not recreate the earlier crowded navy-sidebar dashboard.
+
+Avoid:
+
+- Excessive menu nesting.
+- Too many cards.
+- Excessive badges.
+- Large numbers of controls on a single page.
+- Heavy gradients.
+- Oversized banners.
+- Unnecessary animations.
+- Dense tables as the primary financial visualization.
+- Repeating the same information across multiple panels.
+
+### UI reference assets
+
+Inspect the supplied approved UI reference images if available.
+
+Expected references:
+
+- Minimal loading screen.
+- Financial data import screen.
+- Company overview dashboard.
+- Risk prediction screen.
+
+Use these images as visual guidance.
+
+Do not copy their illustrative financial values, company statements, model rankings, or risk scores into the actual application.
+
+If reference images are unavailable, follow the visual requirements in this prompt and record the limitation.
+
+Do not use image generation at runtime.
+
+Implement a functional UI using real application components.
+
+---
+
+## 28. Navigation
+
+Use a simple sidebar with five primary navigation items.
+
+1. Nhập dữ liệu.
+2. Tổng quan.
+3. Chỉ số tài chính.
+4. Dự báo rủi ro.
+5. Mô hình ML.
+
+Place advanced research functionality inside the Mô hình ML page using tabs.
+
+Suggested tabs:
+
+- Dataset.
+- Kết quả mô hình.
+- So sánh chiến lược.
+- Backtesting.
+- Kiến thức mô hình.
+
+Do not expose a large number of separate navigation items.
+
+Use progressive disclosure.
+
+Show essential information first and detailed information only when requested.
+
+---
+
+## 29. Loading Experience and Rotating Slogans
+
+FinSight should have a lightweight, friendly personality during data processing.
+
+Implement a simple branded loading state containing:
+
+- FinSight logo.
+- Minimal spinner or progress indicator.
+- Actual processing status.
+- One randomly selected humorous Vietnamese slogan.
+
+Rotate the slogan on each new processing operation.
+
+For longer operations, optionally rotate the slogan periodically.
+
+Suggested slogan pool:
+
+- Đầu tư có não, ví tiền bớt bão.
+- Không bói cổ phiếu, chỉ đọc số liệu.
+- Đang đọc báo cáo tài chính... nhiều số quá, may mà có máy.
+- Đang phân tích doanh nghiệp... ví tiền bạn cứ bình tĩnh.
+- Đang hỏi ý kiến bốn model... chúng vẫn đang tranh luận.
+- Máy học chứ không học bói.
+- Đang kiểm tra sức khỏe doanh nghiệp... hy vọng không cần cấp cứu.
+- Đang nhìn về tương lai... bằng dữ liệu, không phải quả cầu tiên tri.
+- Tiền chưa sinh lời nhưng CPU đã nóng.
+- Đọc số trước, xuống tiền sau.
+- Đang tìm tín hiệu tài chính... không tìm tín hiệu từ vũ trụ.
+- Bình tĩnh nào, số liệu đang lên tiếng.
+- Ví tiền cần được yêu thương, dữ liệu cần được kiểm tra.
+- Báo cáo có thể dài, nhưng ví tiền thì không nên ngắn.
+- Đang cho các model họp hội đồng.
+
+Store slogans in a centralized configuration or resource file.
+
+Make it easy for future contributors to add or modify slogans.
+
+Do not use slogans promising guaranteed returns, guaranteed safety, or investment success.
+
+The loading state must reflect actual work.
+
+Do not introduce artificial processing delays merely to display slogans.
+
+Do not display misleading progress percentages.
+
+Use determinate progress only when real progress can be measured.
+
+---
+
+## 30. Page 1 — Nhập dữ liệu
+
+This is the initial application entry point.
+
+Before import, display a simple drag-and-drop file upload area.
+
+Include:
+
+- Supported formats.
+- Recommended five-year history.
+- Downloadable standard template.
+- File selection.
+- Multiple-file support where compatible.
+
+After import, display:
+
+- Recognized company.
+- Available financial years.
+- Number of actual years.
+- Missing years.
+- Financial field coverage.
+- Data quality warnings.
+- Available prediction strategies.
+- Small data preview.
+
+Allow the user to correct missing company metadata when necessary.
+
+Show incompatible files or conflicting financial records clearly.
+
+Do not force model selection before financial data has been imported and validated.
+
+Provide a clear primary action to proceed to analysis.
+
+---
+
+## 31. Page 2 — Tổng quan
+
+Display the overall financial picture of the selected company.
+
+Suggested layout:
+
+### Header
+
+- Company name.
+- Stock ticker.
+- Industry, if available.
+- Financial analysis period.
+- Import new file action.
+
+### Financial highlights
+
+Display a limited number of key indicators:
+
+- Revenue.
+- Net income.
+- Total assets.
+- Total liabilities or equity.
+- Latest available risk prediction summary, when a valid prediction exists.
+
+Do not display a risk prediction before it has actually been generated.
+
+### Primary charts
+
+- Revenue and net income across available years.
+- Selected financial ratios across available years.
+- Assets, liabilities, and equity where appropriate.
+
+### Financial ratio summary
+
+Display the six mandatory financial ratios using concise metric cards.
+
+Each metric must include an information icon.
+
+Display unavailable values as unavailable, not zero.
+
+Do not overcrowd the page with machine learning metrics.
+
+---
+
+## 32. Page 3 — Chỉ số tài chính
+
+This page provides deeper financial analysis.
+
+Group charts by financial categories.
+
+### Liquidity
+
+- Current Ratio.
+- Quick Ratio.
+
+### Profitability
+
+- ROE.
+- ROA.
+
+### Operational efficiency
+
+- Inventory Turnover.
+
+### Financial leverage
+
+- Debt-to-Equity.
+
+Additional company overview charts may include:
+
+- Revenue.
+- Net income.
+- Assets.
+- Liabilities.
+- Equity.
+
+Use Plotly interactive charts.
+
+Do not place ratios with incompatible units or scales on the same axis without a justified visualization design.
+
+Prefer a small number of clearly grouped charts.
+
+Allow users to:
+
+- Hover over annual data points.
+- Read exact financial values.
+- Show or hide chart series.
+- Change the visible time range.
+- Show or hide estimated historical data.
+- Show the next-year forecast where available.
+
+### Data visualization conventions
+
+Actual data:
+
+Solid lines and standard chart markers.
+
+Estimated historical data:
+
+Dashed grey lines and clearly distinguishable markers.
+
+Forecasted next-year data:
+
+Dashed teal or purple lines and clearly distinguishable markers.
+
+Use explicit legends and hover labels.
+
+Do not rely on color alone.
+
+Do not connect missing observations in a way that falsely implies actual data exists.
+
+### Information tooltips
+
+Every mandatory financial metric must provide an information tooltip or lightweight popover.
+
+Include:
+
+- English metric name.
+- Vietnamese metric name.
+- Definition.
+- Formula.
+- Unit.
+- Interpretation.
+- Important limitations.
+- Current calculation inputs where practical.
+
+Example:
+
+ROE — Return on Equity.
+
+Ý nghĩa: Đo lường khả năng tạo lợi nhuận từ vốn chủ sở hữu.
+
+Công thức: Lợi nhuận sau thuế / Vốn chủ sở hữu bình quân.
+
+The educational content must use the same financial definitions as the shared financial ratio calculator.
+
+Avoid maintaining duplicate, inconsistent formulas in UI components.
+
+---
+
+## 33. Page 4 — Dự báo rủi ro
+
+Place prediction configuration controls at the top of this page, after data validation.
+
+### Historical strategy selector
+
+Options:
+
+- 1 năm.
+- 3 năm.
+- 5 năm.
+
+Clearly explain that this is historical input length, not the number of future prediction years.
+
+The prediction horizon is always one year.
+
+Automatically suggest the best eligible strategy based on:
+
+- Actual data availability.
+- Model availability.
+- Verified validation performance.
+
+Five-Year should be preferred as a research direction, not automatically declared most accurate.
+
+### Model selector
+
+Options:
+
+- Logistic Regression.
+- SVM.
+- Random Forest.
+- Neural Network (MLP).
+
+Show only compatible and available trained artifacts.
+
+Provide a recommended model based on actual validation results.
+
+### Prediction summary
+
+Display:
+
+- Selected model.
+- Selected strategy.
+- Historical input period.
+- Prediction year.
+- Predicted class.
+- Model score, when appropriately defined.
+- Data coverage.
+- Relevant limitations.
+
+### Model comparison
+
+Allow users to compare all four available algorithms using identical financial input data.
+
+Display:
+
+- Algorithm.
+- Prediction class.
+- Comparable scores where available.
+- Model version.
+- Model-specific threshold.
+- Validation performance reference.
+
+Show model agreement as a descriptive summary where helpful.
+
+Example:
+
+3 of 4 models predict bankruptcy-related risk.
+
+Do not describe model agreement as a validated probability.
+
+### Strategy comparison
+
+Allow the user to compare S1, S3, and S5 when the uploaded data supports them.
+
+Present the actual input coverage and model outputs for each strategy.
+
+### Explanation
+
+Display a concise explanation of financial factors influencing the selected prediction.
+
+Use additional details or expandable sections for technical explanations.
+
+Keep the primary page uncluttered.
+
+---
+
+## 34. Page 5 — Mô hình ML
+
+This page supports academic exploration and project demonstration.
+
+It must remain visually consistent with the minimalist application.
+
+### Tab 1 — Dataset
+
+Display:
+
+- Selected dataset.
+- Dataset source.
+- Country or market.
+- Financial years.
+- Number of companies.
+- Number of observations.
+- Class distribution.
+- Missing values.
+- Eligible historical windows.
+- Dataset limitations.
+
+### Tab 2 — Model Performance
+
+Display actual model evaluation results.
+
+Allow filtering by:
+
+- Historical strategy.
+- Algorithm.
+- Imbalance configuration.
+
+Include:
+
+- Precision.
+- Recall.
+- F1-Score.
+- Average Precision.
+- ROC-AUC.
+- Accuracy.
+- Confusion matrices.
+- Precision-Recall curves.
+- ROC curves.
+
+Prefer readable chart-based comparisons over extremely wide tables.
+
+### Tab 3 — Strategy Comparison
+
+Compare S1, S3, and S5.
+
+Display:
+
+- Available sample counts.
+- Evaluation metrics.
+- Matched-cohort results where available.
+- Relevant data limitations.
+
+Do not assume longer historical strategies are superior.
+
+### Tab 4 — Backtesting
+
+Display verified historical case studies and compare predictions with observed outcomes.
+
+### Tab 5 — Model Knowledge
+
+Explain the underlying algorithms in Vietnamese.
+
+For each algorithm, follow this teaching structure:
+
+1. Original problem.
+2. Fundamental idea.
+3. Simple non-financial example.
+4. Mathematical foundations.
+5. How the model learns.
+6. How prediction works.
+7. Application to FinSight.
+8. Advantages and limitations.
+9. Actual experimental results.
+
+Explain supporting concepts:
+
+- Supervised Learning.
+- Binary Classification.
+- Regression.
+- Financial Feature Engineering.
+- Historical feature windows.
+- SMOTE.
+- Class Weights.
+- Data Leakage.
+- Evaluation metrics.
+- Probability calibration.
+
+Do not generate excessive theoretical content unrelated to the implementation.
+
+### Training interface
+
+Training models directly from the web UI is optional and not required for version 1.0.
+
+The application should primarily load pre-trained models and real experiment artifacts.
+
+Provide separate reproducible training commands.
+
+---
+
+# PART IX — TECHNICAL ARCHITECTURE
+
+## 35. Architecture
+
+Use a simple modular Python application.
+
+Recommended logical components:
+
+1. Data Acquisition.
+2. Data Adapters.
+3. Financial Schema.
+4. Data Validation.
+5. Financial Ratio Calculator.
+6. Historical Estimation.
+7. Financial Forecasting.
+8. Historical Feature Window Builder.
+9. Model Training.
+10. Model Evaluation.
+11. Model Registry.
+12. Prediction Service.
+13. Explainability.
+14. Historical Backtesting.
+15. Streamlit Application.
+
+Maintain clear separation between:
+
+- Financial analysis.
+- Financial forecasting.
+- Machine learning training.
+- Machine learning inference.
+- Application presentation.
+
+Do not place core business logic directly inside Streamlit page components.
+
+Use shared reusable services.
+
+Do not introduce microservices, unnecessary REST APIs, or enterprise infrastructure.
+
+---
+
+## 36. Technology Stack
+
+Prefer:
+
+- Python.
+- Pandas.
+- NumPy.
+- Scikit-learn.
+- Imbalanced-learn.
+- Streamlit.
+- Plotly.
+- Matplotlib.
+- OpenPyXL.
+- xlrd.
+- BeautifulSoup or lxml.
+- Joblib.
+- SHAP where appropriate.
+- Pytest.
+- Jupyter Notebook where useful.
+- Git.
+- Markdown.
+
+Select compatible stable dependency versions.
+
+Record dependency versions.
+
+Use lightweight HTML or CSS customization when necessary to match the approved UI.
+
+Avoid fragile Streamlit internal selectors where practical.
+
+If Streamlit imposes a visual limitation, prioritize a functional and consistent interface instead of replacing the entire stack.
+
+### Data storage
+
+Use:
+
+- CSV.
+- Parquet.
+- JSON.
+- Model artifact files.
+- Streamlit session state.
+
+A database is not required for version 1.0.
+
+Authentication, account management, cloud deployment, and multi-tenant systems are out of scope.
+
+---
+
+## 37. Suggested Repository Structure
+
+Adapt the following structure to the actual workspace.
+
+Do not unnecessarily overwrite existing valid work.
+
+    finsight/
+    ├── AGENTS.md
+    ├── README.md
+    ├── CONTRIBUTING.md
+    ├── CHANGELOG.md
+    ├── requirements.txt
+    ├── pyproject.toml
+    ├── .gitignore
+    │
+    ├── app/
+    │   ├── main.py
+    │   ├── pages/
+    │   ├── components/
+    │   └── assets/
+    │
+    ├── src/
+    │   └── finsight/
+    │       ├── adapters/
+    │       ├── financial/
+    │       ├── validation/
+    │       ├── estimation/
+    │       ├── forecasting/
+    │       ├── features/
+    │       ├── training/
+    │       ├── evaluation/
+    │       ├── registry/
+    │       ├── prediction/
+    │       ├── explainability/
+    │       └── backtesting/
+    │
+    ├── configs/
+    │   ├── training/
+    │   └── slogans.json
+    │
+    ├── data/
+    │   ├── raw/
+    │   ├── processed/
+    │   ├── samples/
+    │   └── metadata/
+    │
+    ├── models/
+    │   └── registry.json
+    │
+    ├── experiments/
+    ├── notebooks/
+    ├── scripts/
+    ├── tests/
+    │
+    ├── specs/
+    │   ├── INDEX.md
+    │   └── _template.md
+    │
+    ├── tasks/
+    │
+    └── docs/
+        ├── requirements.md
+        ├── architecture.md
+        ├── setup.md
+        ├── development-workflow.md
+        ├── project-status.md
+        ├── financial-formulas.md
+        ├── financial-schema.md
+        ├── dataset-investigation.md
+        ├── dataset-mapping.md
+        ├── machine-learning.md
+        ├── experiment-results.md
+        ├── limitations.md
+        ├── verification.md
+        ├── requirement-traceability.md
+        ├── ui/
+        └── decisions/
+
+Keep the structure proportional to the project size.
+
+Do not create unnecessary empty folders or documentation files.
+
+---
+
+# PART X — LIVING SPECIFICATIONS AND AI COLLABORATION
+
+## 38. Repository as Shared Project Memory
+
+The initial AI agent must complete the entire application.
+
+Future team members may use different AI coding agents on different computers.
+
+The repository must contain enough persistent knowledge for them to:
+
+- Understand the project.
+- Set up the development environment.
+- Download or obtain required datasets.
+- Reproduce model training.
+- Run the application.
+- Understand financial formulas.
+- Understand model contracts.
+- Investigate defects.
+- Add new functionality.
+- Review code changes.
+- Continue incomplete tasks.
+- Prepare academic reports later.
+
+Do not depend on private AI conversation history.
+
+Do not turn the development workflow into a separate large project.
+
+The product remains the primary delivery objective.
+
+Maintain specifications alongside implementation.
+
+---
+
+## 39. AGENTS.md
+
+Create a concise root AGENTS.md as the mandatory starting point for AI contributors.
+
+It must explain:
+
+- Project purpose.
+- Repository structure.
+- Canonical knowledge files.
+- Setup instructions location.
+- Specification location.
+- Development workflow.
+- Financial and machine learning integrity rules.
+- Testing expectations.
+- Documentation synchronization rules.
+- Git collaboration rules.
+- Handoff expectations.
+
+Every future AI contributor must read AGENTS.md before implementing changes.
+
+Keep AGENTS.md short.
+
+Link to detailed documentation instead of duplicating the entire project specification.
+
+Do not assume every AI tool automatically loads AGENTS.md.
+
+Document a manual bootstrap instruction for other coding agents.
+
+---
+
+## 40. Feature Specifications
+
+Create meaningful feature specifications using stable IDs.
+
+Initial feature list:
+
+- F001: Dataset Investigation and Acquisition.
+- F002: Financial Schema and Data Processing.
+- F003: Financial Statement Import.
+- F004: Financial Ratio Calculation.
+- F005: Historical Financial Visualization.
+- F006: Historical Data Estimation.
+- F007: Next-Year Financial Forecast.
+- F008: Historical Feature Windows.
+- F009: Machine Learning Training.
+- F010: Model Evaluation and Comparison.
+- F011: Model Registry.
+- F012: Bankruptcy Risk Prediction.
+- F013: Prediction Explainability.
+- F014: Historical Backtesting.
+- F015: Application UI and Loading Experience.
+- F016: Setup and Contributor Onboarding.
+
+Use one concise specification per feature initially.
+
+Split specifications into additional files only when genuinely necessary.
+
+Each specification should contain:
+
+- Feature ID.
+- Feature name.
+- Status.
+- Version.
+- Objective.
+- Related requirements.
+- In scope.
+- Out of scope.
+- Functional requirements.
+- Input contract.
+- Output contract.
+- Business rules.
+- Validation rules.
+- Dependencies.
+- Edge cases.
+- Acceptance criteria.
+- Related source files.
+- Related tests.
+- Verification evidence.
+- Known limitations.
+- Related decisions.
+- Meaningful change history.
+
+Use stable acceptance criteria IDs.
+
+Example:
+
+F004-AC01.
+
+F004-AC02.
+
+F004-AC03.
+
+Use specification statuses such as:
+
+- DRAFT.
+- IMPLEMENTING.
+- IMPLEMENTED.
+- VERIFIED.
+- BLOCKED.
+- SUPERSEDED.
+
+Do not mark a feature VERIFIED without actual verification evidence.
+
+---
+
+## 41. Specification Synchronization Rules
+
+Every AI agent or human developer modifying FinSight must follow these rules.
+
+### Before implementation
+
+- Read AGENTS.md.
+- Inspect Git status.
+- Understand current project status.
+- Identify the affected feature.
+- Read relevant specifications.
+- Read relevant financial and model contracts.
+- Identify dependencies and risks.
+- Perform impact analysis.
+- Define a concise implementation plan.
+
+### During implementation
+
+- Follow approved requirements.
+- Preserve compatible behavior.
+- Avoid unrelated refactoring.
+- Add or update relevant tests.
+- Respect existing contributor changes.
+- Record important decisions.
+
+### After implementation
+
+- Run relevant verification.
+- Review the Git diff.
+- Update affected feature specifications.
+- Update affected project knowledge.
+- Update affected contracts.
+- Record actual verification evidence.
+- Record significant changes.
+- Update task or project status when relevant.
+
+Mandatory rule:
+
+Every behavior-changing modification must update the affected specification or explicitly explain why the existing specification already covers the change.
+
+Code and specification changes must belong to the same logical change or pull request.
+
+Do not generate meaningless documentation updates for formatting-only changes.
+
+Do not silently modify approved academic requirements.
+
+Do not update unrelated specifications merely to satisfy a documentation checklist.
+
+---
+
+## 42. Canonical Knowledge and Source of Truth
+
+Use a single canonical source for each type of information.
+
+- Academic requirements: docs/requirements.md.
+- Architecture: docs/architecture.md.
+- Financial formulas: docs/financial-formulas.md.
+- Financial schema: docs/financial-schema.md.
+- Dataset selection: docs/dataset-investigation.md.
+- Source field mapping: docs/dataset-mapping.md.
+- Feature behavior: specs/.
+- Technical decisions: docs/decisions/.
+- Experiment metrics: generated experiment artifacts.
+- Project status: docs/project-status.md.
+- Setup instructions: docs/setup.md.
+- Actual verification: tests and verification evidence.
+
+Avoid maintaining contradictory copies of the same information.
+
+If implementation and specification disagree:
+
+- Investigate the discrepancy.
+- Determine whether the implementation is defective or the specification is outdated.
+- Do not silently assume either is correct.
+- Resolve the discrepancy according to approved requirements.
+- Add regression coverage when appropriate.
+
+---
+
+## 43. Architecture Decision Records
+
+Create lightweight Architecture Decision Records for significant decisions.
+
+Examples:
+
+- ADR-0001: Dataset Selection.
+- ADR-0002: Financial Ratio Definitions.
+- ADR-0003: Historical Feature Strategies.
+- ADR-0004: Machine Learning Model Selection.
+- ADR-0005: Temporal Data Splitting.
+- ADR-0006: Missing Historical Data Policy.
+- ADR-0007: Streamlit Application Architecture.
+
+Each ADR should include:
+
+- Context.
+- Problem.
+- Options considered.
+- Decision.
+- Rationale.
+- Advantages.
+- Limitations.
+- Consequences.
+- Related features.
+
+Document decisions supported by actual investigation.
+
+Do not invent approval records.
+
+If an accepted decision changes later, create a new decision record that references the previous decision.
+
+---
+
+## 44. Change Impact Analysis
+
+Before changing important functionality, investigate effects on:
+
+- Financial formulas.
+- Financial schema.
+- Dataset mappings.
+- Feature ordering.
+- Historical feature windows.
+- Processed datasets.
+- Training pipeline.
+- Model artifacts.
+- Prediction thresholds.
+- Evaluation results.
+- Prediction engine.
+- Financial forecast engine.
+- UI.
+- Import and export formats.
+- Tests.
+- Academic requirements.
+- Future setup procedures.
+
+Example:
+
+Changing ROA from ending assets to average assets may require:
+
+- Updating financial formulas.
+- Updating the feature schema.
+- Regenerating processed datasets.
+- Retraining affected models.
+- Updating model manifests.
+- Updating experiment results.
+- Updating financial ratio tests.
+- Updating affected UI explanations.
+
+Do not treat a financial formula change as an isolated code modification.
+
+Maintain compatibility checks between model artifacts and financial feature definitions.
+
+---
+
+## 45. Task Management and Handoff
+
+Maintain lightweight task records for significant work.
+
+Each task should contain:
+
+- Task ID.
+- Related feature.
+- Objective.
+- Status.
+- Scope.
+- Dependencies.
+- Implementation summary.
+- Changed files.
+- Specification changes.
+- Verification commands.
+- Actual verification results.
+- Known issues.
+- Remaining work.
+- Next recommended step.
+
+The initial agent is authorized to implement all project tasks required for version 1.0.
+
+Do not stop to request routine task assignments.
+
+For future collaboration, support independent feature branches and task ownership.
+
+Do not invent human assignments.
+
+Avoid using local uncommitted Markdown files as distributed locks.
+
+If another contributor is actively modifying the same component, coordinate before making overlapping changes.
+
+### Session recovery
+
+Before ending an incomplete development session, record:
+
+- What has been completed.
+- What remains.
+- Current implementation state.
+- Relevant branch and commit.
+- Uncommitted changes, if any.
+- Important decisions.
+- Verification results.
+- Blockers.
+- Next steps.
+
+A different AI agent must be able to resume without reading the original conversation.
+
+---
+
+## 46. Git Collaboration
+
+Document a simple Git workflow for future contributors.
+
+Recommended:
+
+- Main branch for integrated code.
+- Feature branches for development.
+- Pull requests for review.
+- Specification and implementation changes in the same PR.
+
+Rules:
+
+- Do not discard existing work.
+- Do not force-push shared branches.
+- Do not perform destructive Git operations without authorization.
+- Do not commit secrets.
+- Do not publish private financial data without permission.
+- Do not automatically push to a remote repository unless authorized.
+- Do not automatically merge unreviewed changes.
+
+Provide a lightweight PR checklist.
+
+CI and automated specification validation are optional improvements.
+
+Do not delay the initial working application to build complex CI infrastructure.
+
+---
+
+# PART XI — SETUP AND REPRODUCIBILITY
+
+## 47. New Contributor Setup
+
+A new contributor must be able to clone the repository and ask their AI agent:
+
+"Read AGENTS.md and set up FinSight on my computer."
+
+The repository must provide enough instructions to complete the setup.
+
+Prioritize Windows and Linux environments.
+
+Document:
+
+- Supported Python versions.
+- Virtual environment setup.
+- Dependency installation.
+- Dataset acquisition.
+- Dataset verification.
+- Data preprocessing.
+- Model artifact acquisition.
+- Model training.
+- Application startup.
+- Running verification.
+- Common errors.
+- Troubleshooting procedures.
+
+Provide simple reproducible scripts.
+
+Example commands:
+
+    python -m venv .venv
+
+    pip install -r requirements.txt
+
+    python scripts/download_data.py
+
+    python scripts/prepare_data.py
+
+    python scripts/train_models.py
+
+    python scripts/evaluate_models.py
+
+    streamlit run app/main.py
+
+Adapt these commands to the actual implementation.
+
+Do not document nonexistent scripts.
+
+Where practical, provide an idempotent setup script and a simple startup script.
+
+Setup must not unnecessarily retrain models if compatible verified artifacts are available.
+
+Do not depend on absolute paths specific to one computer.
+
+Do not require paid services.
+
+---
+
+## 48. Artifact Management
+
+Separate:
+
+- Git-tracked source code.
+- Original datasets.
+- Generated datasets.
+- Trained models.
+- Experiment results.
+- Local configuration.
+- Temporary files.
+- Virtual environments.
+
+Do not commit large model files and datasets indiscriminately.
+
+Check dataset redistribution permissions.
+
+If artifacts are excluded from Git, document how to reproduce or obtain them.
+
+Include lightweight metadata and experiment summaries in the repository where appropriate.
+
+Only load trusted serialized model artifacts.
+
+Model registry checksums should detect accidental artifact incompatibility or corruption.
+
+Do not store credentials or access tokens in committed files.
+
+---
+
+## 49. Future AI Agent Onboarding Commands
+
+Document reusable prompts for future contributors.
+
+### Setup
+
+"Read AGENTS.md and the setup documentation. Set up FinSight on my computer, start the application, and verify that the core workflow works. Update outdated setup instructions if necessary."
+
+### Understand the project
+
+"Read AGENTS.md and the canonical project documentation. Explain the project architecture, implemented features, dataset, models, limitations, and current development status. Do not modify code."
+
+### Add a feature
+
+"Read AGENTS.md and the relevant feature specifications. Implement the following feature using the repository development workflow. Perform impact analysis, update affected specifications, run relevant tests, and document verification."
+
+### Fix a defect
+
+"Investigate the reported issue using the current implementation and specifications. Identify the root cause, affected contracts, regression risks, and required documentation changes. Implement and verify the fix."
+
+### Resume incomplete work
+
+"Read AGENTS.md, project status, the relevant task record, and previous handoff. Continue from the last incomplete step without repeating completed work."
+
+---
+
+# PART XII — VERIFICATION AND ACADEMIC INTEGRITY
+
+## 50. Testing Scope
+
+Keep testing proportional to the university project.
+
+Comprehensive enterprise-grade testing is optional.
+
+However, minimum correctness verification is mandatory.
+
+Verify:
+
+- Importing the original PNJ sample.
+- Importing supported standardized CSV and Excel files.
+- Financial field mapping.
+- Annual and quarterly period detection.
+- Six mandatory financial formulas.
+- Missing-value handling.
+- Division-by-zero handling.
+- Negative equity handling.
+- Historical window construction.
+- Non-consecutive period rejection.
+- Training and inference feature consistency.
+- Temporal split integrity.
+- Training-only SMOTE.
+- Correct model artifact loading.
+- Strategy compatibility.
+- Model prediction reproducibility.
+- Financial forecast behavior.
+- Actual versus estimated data separation.
+- Application startup.
+- Core upload-to-prediction workflow.
+
+Use automated unit tests for important financial and data-processing logic.
+
+Use small deterministic test fixtures where appropriate.
+
+Do not confuse test fixtures with actual training datasets.
+
+Browser-based UI testing is encouraged when tooling is available but not mandatory.
+
+Do not claim tests passed unless actually executed successfully.
+
+---
+
+## 51. UI Verification
+
+Where available, use browser automation or application testing tools to verify:
+
+1. Application startup.
+2. Navigation.
+3. Financial file upload.
+4. Data preview.
+5. Financial charts.
+6. Tooltip explanations.
+7. Strategy selection.
+8. Model selection.
+9. Model comparison.
+10. Unsupported input handling.
+11. Loading slogan behavior.
+12. Missing model handling.
+
+Compare the implementation visually with the approved minimalist UI reference images.
+
+Fix major usability problems.
+
+Do not repeatedly regenerate unrelated UI designs.
+
+Prioritize a consistent user experience.
+
+---
+
+## 52. Academic Evidence
+
+The final academic report and presentation slides will be defined later.
+
+Do not spend excessive effort generating final report documents or slides during this release.
+
+However, preserve all information required to produce them later:
+
+- Original assignment.
+- Dataset provenance.
+- Financial formulas.
+- Data cleaning methodology.
+- Feature engineering.
+- Historical window definitions.
+- Target semantics.
+- Training methodology.
+- Class imbalance experiments.
+- Evaluation methodology.
+- Actual experimental results.
+- Model comparisons.
+- Strategy comparisons.
+- Historical backtesting.
+- Application architecture.
+- Important screenshots where verified.
+- Limitations.
+- Research references.
+
+Maintain a requirement traceability document.
+
+Use statuses:
+
+- COMPLETED.
+- PARTIALLY_COMPLETED.
+- NOT_COMPLETED.
+- REQUIRES_INSTRUCTOR_APPROVAL.
+
+Clearly distinguish functional product completion from full academic requirement compliance.
+
+---
+
+## 53. Prohibited Practices
+
+Never:
+
+- Fabricate financial records.
+- Fabricate bankruptcy labels.
+- Fabricate evaluation results.
+- Fabricate citations.
+- Hardcode final risk predictions.
+- Hardcode model rankings.
+- Claim estimated historical values are actual data.
+- Apply SMOTE before splitting the dataset.
+- Fit preprocessing on test data.
+- Tune models using the final test set.
+- Use future financial information during historical prediction.
+- Treat incompatible quarterly data as annual data.
+- Equate delisting with bankruptcy.
+- Claim a model trained on American companies is validated for Vietnam without evidence.
+- Claim five recent years of training data when using an older dataset.
+- Present illustrative UI values as real financial results.
+- Replace a blocked implementation with misleading mock functionality.
+- Mark unexecuted tests as passed.
+- Present investment returns or bankruptcy predictions as guaranteed outcomes.
+
+---
+
+# PART XIII — EXECUTION PLAN
+
+## 54. Phase 0 — Workspace Investigation
+
+- Inspect the existing workspace.
+- Locate the provided PNJ financial statement.
+- Locate approved UI reference images.
+- Identify existing source code and dependencies.
+- Preserve valid existing work.
+- Establish the project structure.
+- Create AGENTS.md.
+- Create initial project requirements.
+- Create initial feature specifications.
+- Create project status documentation.
+
+Do not stop after this phase.
+
+---
+
+## 55. Phase 1 — Dataset Investigation
+
+- Investigate Vietnamese public financial datasets.
+- Investigate actual bankruptcy labels.
+- Inspect available financial fields.
+- Profile historical data coverage.
+- Profile 1-year, 3-year, and 5-year eligibility.
+- Determine whether Vietnamese training data is sufficient.
+- Select the American fallback if necessary.
+- Document the decision.
+- Record academic requirement gaps.
+- Acquire the selected dataset.
+
+Proceed without waiting for routine approval.
+
+Do not silently change the prediction target.
+
+---
+
+## 56. Phase 2 — Financial Data Engineering
+
+- Implement the common financial schema.
+- Implement source adapters.
+- Implement financial statement import.
+- Implement financial validation.
+- Implement the shared financial ratio calculator.
+- Process the actual training dataset.
+- Build historical feature windows.
+- Generate dataset quality statistics.
+- Verify financial calculations.
+
+---
+
+## 57. Phase 3 — Machine Learning
+
+- Establish chronological data splits.
+- Implement model preprocessing pipelines.
+- Train Logistic Regression.
+- Train SVM.
+- Train Random Forest.
+- Train MLP.
+- Perform original-data experiments.
+- Perform SMOTE experiments.
+- Perform weighted-training experiments.
+- Evaluate historical strategies.
+- Generate actual experiment artifacts.
+- Select configurations using validation results.
+- Evaluate selected models using the independent test dataset.
+- Build the Model Registry.
+- Persist selected model pipelines.
+
+Use efficient training configurations.
+
+Do not waste resources on excessive hyperparameter searches.
+
+Prioritize reproducible valid results.
+
+---
+
+## 58. Phase 4 — Estimation and Forecasting
+
+- Implement historical data estimation.
+- Preserve actual and estimated data provenance.
+- Implement one-year financial ratio forecasting.
+- Validate forecast availability.
+- Evaluate forecasting where practical.
+- Implement chart-ready outputs.
+
+Do not introduce forecasted data into historical bankruptcy features.
+
+---
+
+## 59. Phase 5 — Application Development
+
+- Implement the approved minimalist UI.
+- Implement simplified navigation.
+- Implement file import.
+- Implement loading states and rotating slogans.
+- Implement company overview.
+- Implement financial ratio charts.
+- Implement financial tooltips.
+- Implement prediction strategy selection.
+- Implement model selection.
+- Implement model comparison.
+- Implement strategy comparison.
+- Implement model explanations.
+- Implement the ML research page.
+
+Use actual data and model artifacts.
+
+Do not deliver static mock dashboards as final functionality.
+
+---
+
+## 60. Phase 6 — Historical Backtesting
+
+- Investigate suitable historical company cases.
+- Verify historical financial statement sources.
+- Verify actual outcomes.
+- Establish valid prediction cutoffs.
+- Run eligible models.
+- Compare predictions with observed outcomes.
+- Display verified case study results.
+
+If reliable Vietnamese case studies cannot be obtained, document the blocker and provide backtesting functionality using other verified eligible cases.
+
+Do not fabricate Vietnamese bankruptcy cases.
+
+---
+
+## 61. Phase 7 — Verification and Refinement
+
+- Run important financial calculation tests.
+- Run import tests.
+- Verify model training and inference consistency.
+- Verify historical strategies.
+- Verify actual experiment artifacts.
+- Run application smoke tests.
+- Verify UI functionality.
+- Investigate defects.
+- Fix defects.
+- Re-run affected tests.
+- Improve major usability problems.
+- Update affected specifications.
+
+Do not stop at the first successful application startup.
+
+Verify the complete core user journey.
+
+---
+
+## 62. Phase 8 — Final Delivery
+
+- Complete README.md.
+- Complete setup instructions.
+- Complete contributor instructions.
+- Synchronize feature specifications.
+- Complete dataset metadata.
+- Complete model manifests.
+- Complete experiment documentation.
+- Complete verification evidence.
+- Complete requirement traceability.
+- Complete project status.
+- Record known limitations.
+- Record future enhancement opportunities.
+
+Verify a clean environment setup where practical.
+
+If clean-environment verification cannot be executed, clearly document that limitation.
+
+The final repository must support future contributors and independent AI agents.
+
+---
+
+# PART XIV — DEFINITION OF DONE
+
+## 63. Functional Acceptance Criteria
+
+The core application is functionally complete when:
+
+- FinSight starts successfully.
+- The approved minimalist UI is implemented.
+- Financial CSV, XLS, and XLSX inputs are supported within the documented formats.
+- The original PNJ sample imports successfully when provided.
+- Financial periods are recognized.
+- Company information is displayed.
+- All six mandatory financial ratios are implemented.
+- Historical financial charts work.
+- Metric information tooltips work.
+- Actual and estimated historical data are distinguishable.
+- One-year financial forecasting works for eligible data.
+- Historical strategy selection works for available trained pipelines.
+- Model selection works.
+- Next-year bankruptcy predictions use real trained models.
+- Model comparison works.
+- Strategy comparison works for compatible inputs.
+- Prediction explanations are available.
+- Loading slogans rotate.
+- Incompatible or incomplete data produces clear warnings.
+
+---
+
+## 64. Machine Learning Acceptance Criteria
+
+The machine learning implementation is complete when:
+
+- The selected dataset has verified provenance.
+- Dataset selection is documented.
+- Financial features are reproducibly generated.
+- Historical strategy eligibility is evaluated.
+- The four required algorithms are implemented.
+- Eligible original-data experiments have been executed.
+- Eligible SMOTE experiments have been executed.
+- Eligible weighted-training experiments have been executed.
+- Actual evaluation metrics are available.
+- Model comparisons use compatible datasets.
+- Strategy comparisons address cohort differences.
+- Selected fitted pipelines are persisted.
+- Model Registry is functional.
+- Prediction feature compatibility is enforced.
+- Historical backtesting methodology is implemented.
+- Available verified historical cases are evaluated.
+- Known limitations are explicitly documented.
+
+If insufficient data prevents completing a strategy or experiment, do not declare it complete.
+
+Report the actual blocker and retain the other working functionality.
+
+---
+
+## 65. Maintainability Acceptance Criteria
+
+The repository is maintainable when:
+
+- AGENTS.md exists and is useful.
+- Setup instructions are complete.
+- Application startup commands are documented.
+- Dataset acquisition is reproducible.
+- Model training is reproducible.
+- Financial formulas have a canonical definition.
+- Feature contracts are documented.
+- Specifications correspond to actual behavior.
+- Important decisions are documented.
+- Verification evidence is available.
+- Future development rules are documented.
+- Another contributor can understand the project without the original AI conversation.
+- Another AI agent can set up, maintain, and extend FinSight.
+
+---
+
+## 66. Academic Acceptance Criteria
+
+Maintain explicit compliance status for:
+
+- Financial statement data requirements.
+- Latest-five-year coverage.
+- Six mandatory financial ratios.
+- Next-year bankruptcy prediction.
+- SVM.
+- Neural Network.
+- Ensemble Learning.
+- Imbalanced learning.
+- Evaluation methodology.
+- Actual experimental evidence.
+
+Do not mark the academic project fully compliant if the selected historical dataset does not satisfy the latest-five-year requirement or other original assignment constraints.
+
+A working prototype and a fully compliant academic project are different completion states.
+
+---
+
+## 67. Final Delivery Report
+
+At the end of implementation, provide a concise factual report containing:
+
+1. Overall project status.
+2. Implemented features.
+3. Selected dataset and selection rationale.
+4. Actual dataset statistics.
+5. Historical strategy availability.
+6. Actual experiment results.
+7. Recommended models.
+8. Financial forecasting status.
+9. Historical backtesting results.
+10. Actual test results.
+11. UI implementation status.
+12. Application startup commands.
+13. New contributor setup instructions.
+14. Repository knowledge and specification locations.
+15. Academic requirement compliance.
+16. Known limitations.
+17. Unresolved blockers.
+18. Recommended future improvements.
+
+Separate verified achievements from planned or incomplete work.
+
+Do not fabricate successful delivery.
+
+---
+
+# PART XV — FINAL EXECUTION DIRECTIVE
+
+## 68. Autonomous Development Instructions
+
+Start implementation immediately.
+
+You are authorized to complete all routine development work required for FinSight version 1.0.
+
+Do not treat this prompt as a request to generate only architecture or documentation.
+
+Do not stop after creating specifications.
+
+Do not wait for other contributors.
+
+Do not ask for approval after every phase.
+
+Do not repeatedly ask questions that can reasonably be answered through repository inspection, dataset investigation, research documentation, or routine engineering judgment.
+
+Ask the project owner only when necessary for:
+
+- Material changes to academic requirements.
+- Unresolved prediction target semantics.
+- Significant changes to product scope.
+- Missing access permissions.
+- Destructive or irreversible actions.
+- Critical blockers that cannot be reasonably resolved.
+
+When a component is blocked, continue implementing other independent components.
+
+Use available tools and existing libraries to reduce unnecessary work.
+
+Keep project specifications synchronized throughout implementation.
+
+Maintain concise project status and handoff information so work can continue across multiple AI sessions.
+
+If execution limits interrupt development, leave a clear resumable repository state.
+
+The final objective is:
+
+A working, reproducible, academically defensible FinSight application with a simple approved UI, real financial analysis, real trained machine learning models, selectable historical strategies, model comparison, historical validation, and persistent project knowledge that allows future contributors to set up and extend the project using their own AI coding agents.
+
+Build the complete product.
+
+Maintain specifications alongside implementation.
+
+Verify the actual results.
+
+Leave the project ready for future development.
+
+Begin with workspace inspection and proceed through all implementation phases.

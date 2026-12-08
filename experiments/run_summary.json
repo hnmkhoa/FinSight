@@ -1,0 +1,16 @@
+{
+  "configurations": 36,
+  "completed": 36,
+  "selected_models": 12,
+  "seed": 42,
+  "dependency_versions": {
+    "finsight": "1.0.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.8.0",
+    "imbalanced-learn": "0.14.2",
+    "joblib": "1.6.0"
+  },
+  "selection_metric": "validation-selection Average Precision",
+  "calibration_policy": "reserved half of validation; other half selects configuration and F1 threshold; final test evaluated once"
+}
