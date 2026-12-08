@@ -1,6 +1,6 @@
 # Chuẩn bị commit đầu tiên của FinSight
 
-Cập nhật yêu cầu tiếp theo: chủ dự án đã yêu cầu chuyển prompt đầu README sang tiếng Anh và commit/push. Prompt đã được đổi; URL remote đang được hỏi vì chưa có repository đích cấu hình. Các trạng thái “chưa commit/push” bên dưới ghi lại mốc chuẩn bị; kết quả thực tế tiếp theo được lưu trong T004 và project-status.
+Cập nhật xuất bản: prompt đầu README đã đổi sang tiếng Anh; initial commit `0afe724` đã push lên [hnmkhoa/FinSight](https://github.com/hnmkhoa/FinSight), gồm `main` và `feat/finsight-initial-implementation`. Repo public giống `fashion-classifier`, default branch `main`, theo yêu cầu chủ dự án. Các trạng thái “chưa commit/push” bên dưới ghi lại mốc chuẩn bị trước khi xuất bản; kết quả được lưu trong T004 và project-status.
 
 Ngày 08/12/2026. Branch: `feat/finsight-initial-implementation`. Repository được khởi tạo từ workspace chưa có Git; đang chuẩn bị **initial commit**, chưa có commit trước đó để so diff. Chưa cấu hình remote, chưa commit/push/merge.
 

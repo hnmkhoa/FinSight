@@ -150,7 +150,7 @@ Các module quan trọng trong `src/finsight/`:
 | `trends.py` | Nội suy, ước lượng và dự phóng tỷ số để hiển thị |
 | `templates.py` | Tạo mẫu nhập liệu trống |
 
-`raw/`, các bảng lớn, model nhị phân và file riêng không phải tất cả đều được theo dõi bằng Git. Máy mới cần tái tạo chúng; không nên hiểu rằng sao chép riêng mã nguồn là đã có dữ liệu và model. Git đã được khởi tạo theo yêu cầu ngày 08/12/2026, đang chuẩn bị commit đầu tiên trên branch `feat/finsight-initial-implementation`; chưa có commit/remote/push hay triển khai từ xa. Xem [danh sách chuẩn bị commit](docs/commit-preparation-vi.md). Ảnh tham khảo của chủ dự án, ảnh/log UI và audit chi tiết chứa số liệu riêng vẫn ở máy; bản tổng hợp được giữ để tra bằng chứng.
+`raw/`, các bảng lớn, model nhị phân và file riêng không phải tất cả đều được theo dõi bằng Git. Máy mới cần tái tạo chúng; không nên hiểu rằng sao chép riêng mã nguồn là đã có dữ liệu và model. Dự án đã được commit và push lên [hnmkhoa/FinSight](https://github.com/hnmkhoa/FinSight) theo yêu cầu ngày 08/12/2026, ở chế độ public giống repo `fashion-classifier`. Branch mặc định là `main`, đồng thời có `feat/finsight-initial-implementation`; chưa triển khai ứng dụng từ xa. Xem [danh sách file đã đưa vào commit](docs/commit-preparation-vi.md). Ảnh tham khảo của chủ dự án, ảnh/log UI và audit chi tiết chứa số liệu riêng vẫn ở máy; bản tổng hợp được giữ để tra bằng chứng.
 
 ## 6. Dữ liệu và sáu tỷ số
 

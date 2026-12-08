@@ -4,6 +4,8 @@
 
 Corporate Financial Analysis & Bankruptcy Risk Prediction · v1.0.0 research implementation.
 
+Source repository: [hnmkhoa/FinSight](https://github.com/hnmkhoa/FinSight) · Default branch: `main`.
+
 A local Vietnamese Streamlit app for importing financial statements, calculating six consistent ratios, exploring actual/estimated/forecast series, and comparing real fitted next-year bankruptcy classifiers. No paid API, database or GPU is required.
 
 **Hướng dẫn tiếng Việt:** [Giới thiệu project, cấu trúc thư mục, cách sử dụng và huấn luyện mô hình](GUIDELINE_VI.md). [Biên bản kiểm tra số liệu VNM](docs/vnm-verification-vi.md) ghi rõ các phép tính đã khớp và chênh lệch giữa hai nguồn tỷ số.
