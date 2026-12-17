@@ -12,7 +12,9 @@ experiments/predictions/*
 .env.*
 !.env.example
 .streamlit/secrets.toml
-/*_BCTC_Tom_Tat.xls
+/*_BCTC_Tom_Tat*.xls
+/data/cafef/*
+!/data/cafef/README.md
 !data/raw/.gitkeep
 
 # Owner references and bulky/private local evidence stay local.

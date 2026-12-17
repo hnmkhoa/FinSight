@@ -5,17 +5,18 @@ import json
 import random
 import pandas as pd
 import streamlit as st
-from finsight.contracts import ROOT, FIELDS, RATIOS, METRICS, tooltip
+from finsight.contracts import ROOT, RATIOS, METRICS, tooltip
 from finsight.financial import FinancialError, normalize, merge_records, calculate_ratios, validate
-from finsight.importers import import_statement
-from finsight.templates import template_csv, template_xlsx
+from finsight.importers import MAX_REPORT_BYTES, import_statement
 from finsight.prediction import registry, predict_company, compare_models, RegistryError
-from finsight.workflow import prediction_plan, public_annual_history, supplement_annual_records, prediction_context
-from supporting_views import overview_page, ratios_page, research_page, formatted
+from finsight.workflow import prediction_plan, prediction_context
+from supporting_views import PERIOD_COLUMNS, financial_table, formatted, overview_page, ratios_page, research_page, score_percent
 
 PAGES = ["Dự báo phá sản", "Cơ sở tài chính", "Nghiên cứu mô hình"]
 MODEL_NAMES = {"logistic_regression": "Logistic Regression", "svm": "SVM", "random_forest": "Random Forest", "mlp": "Neural Network (MLP)"}
 SLOGANS = json.loads((ROOT / "configs/slogans.json").read_text(encoding="utf-8"))
+CAFEF_DIR = ROOT / "data/cafef"
+IMPORT_MODES = {"upload": "Tải tệp", "folder": "Thư mục báo cáo"}
 
 
 @contextmanager
@@ -31,35 +32,51 @@ def go_to(page):
     st.session_state["page"] = page
 
 
+def clear_prediction():
+    for key in ("prediction", "prediction_context", "comparisons", "comparison_context"):
+        st.session_state.pop(key, None)
+
+
 def save_import(frame):
     st.session_state["records"] = frame
-    for key in ("prediction", "prediction_context", "comparisons", "comparison_context", "active_company"):
-        st.session_state.pop(key, None)
+    clear_prediction()
+    st.session_state.pop("active_company", None)
     st.session_state["input_revision"] = st.session_state.get("input_revision", 0) + 1
 
 
-@st.cache_data(show_spinner=False)
-def cached_public(ticker, modified):
-    return public_annual_history(ticker)
+def clear_import():
+    save_import(None)
+    for key in ("import_signature", "import_error"):
+        st.session_state.pop(key, None)
 
 
-def find_public(ticker):
-    path = ROOT / "data/processed/vietnam_normalized.parquet"
-    return cached_public(str(ticker), path.stat().st_mtime_ns) if path.exists() else pd.DataFrame()
+def clear_removed_uploads():
+    if not st.session_state.get("financial_upload"):
+        clear_import()
 
 
-def load_example():
-    frame = find_public("VNM").copy()
-    if not frame.empty:
-        save_import(frame)
-        go_to(PAGES[0])
-
-
-def add_public(company_id, ticker):
-    public = find_public(ticker).copy()
-    combined = supplement_annual_records(st.session_state["records"], public, company_id)
-    save_import(combined)
-    go_to(PAGES[0])
+def folder_reports():
+    st.caption("Đặt các bản xuất CafeF .xls vào thư mục data/cafef của project.")
+    st.button("Cập nhật danh sách tệp")
+    paths = sorted(CAFEF_DIR.glob("*"), key=lambda p: p.name.casefold())
+    paths = [path for path in paths if path.suffix.lower() == ".xls" and not path.is_symlink() and path.is_file()]
+    if not paths:
+        st.info("Thư mục data/cafef chưa có tệp .xls.")
+        return []
+    with st.expander(f"Tệp trong thư mục ({len(paths)})"):
+        for path in paths:
+            st.text(path.name)
+    reports = []
+    for path in paths:
+        try:
+            with path.open("rb") as report:
+                content = report.read(MAX_REPORT_BYTES + 1)
+        except OSError as exc:
+            raise FinancialError(f"Không mở được {path.name}. Kiểm tra quyền truy cập rồi cập nhật danh sách.") from exc
+        if len(content) > MAX_REPORT_BYTES:
+            raise FinancialError(f"Tệp {path.name} vượt quá 25 MB.")
+        reports.append((path.name, content))
+    return reports
 
 
 def active_company():
@@ -75,50 +92,54 @@ def active_company():
 
 
 def import_controls():
-    files = st.file_uploader("Tải báo cáo tài chính doanh nghiệp", type=["csv", "xls", "xlsx"], accept_multiple_files=True, key="financial_upload")
-    st.caption("CSV / XLS / XLSX · Khuyến nghị báo cáo năm 2021–2025 và số dư 2020. Có ít năm hơn vẫn có thể dùng chiến lược tương thích.")
-    with st.expander("Tiền tệ, đơn vị hoặc thông tin còn thiếu trong tệp"):
-        cols = st.columns(2)
-        currency = cols[0].selectbox("Tiền tệ nếu tệp thiếu", [None, "VND", "USD"], format_func=lambda v: v or "Chưa xác định")
-        scale = cols[1].selectbox("Đơn vị nếu tệp thiếu", [None, 1, 1000, 1000000, 1000000000], format_func=lambda v: {None: "Chưa xác định", 1: "Đơn vị tiền", 1000: "Nghìn", 1000000: "Triệu", 1000000000: "Tỷ"}[v])
-        company_id = cols[0].text_input("Mã doanh nghiệp nếu tệp thiếu")
-        company_name = cols[1].text_input("Tên doanh nghiệp nếu tệp thiếu")
-        locale = st.selectbox("Quy ước số", ["en", "vi"], format_func=lambda v: "1,234.56 (mẫu chuẩn / file VNM)" if v == "en" else "1.234,56 (Việt Nam)")
-    with st.expander("Mẫu nhập và ánh xạ cột nâng cao"):
-        st.write("Mỗi dòng trong mẫu là một kỳ báo cáo. Giữ nguyên dữ liệu thực; không điền năm thiếu bằng 0.")
-        cols = st.columns(2)
-        cols[0].download_button("Tải mẫu Excel", template_xlsx(), "FinSight_template.xlsx")
-        cols[1].download_button("Tải mẫu CSV", template_csv(), "FinSight_template.csv")
-        mapping_text = st.text_area("Ánh xạ cột (JSON, tùy chọn)", value="{}")
-    if st.button("Đọc báo cáo và dự báo", type="primary", disabled=not files):
+    previous_mode = st.session_state.get("import_mode", "upload")
+    mode = st.radio("Vị trí tệp CafeF", list(IMPORT_MODES), key="cafef_input_mode", horizontal=True,
+                    index=list(IMPORT_MODES).index(previous_mode), format_func=IMPORT_MODES.__getitem__)
+    if mode != previous_mode:
+        clear_import()
+    st.session_state["import_mode"] = mode
+    if mode == "folder":
         try:
-            mapping = json.loads(mapping_text)
-            if not isinstance(mapping, dict):
-                raise ValueError("Ánh xạ cần là JSON object.")
+            uploads = folder_reports()
+        except FinancialError as exc:
+            clear_import()
+            st.error(str(exc))
+            return
+        if not uploads and "import_signature" in st.session_state:
+            clear_import()
+    else:
+        files = st.file_uploader("Tải báo cáo tài chính xuất từ CafeF", type=["xls"], accept_multiple_files=True,
+                                 key="financial_upload", on_change=clear_removed_uploads)
+        st.caption("Tệp .xls từ mục Báo cáo tài chính tóm tắt. Có thể chọn nhiều tệp cùng lúc.")
+        uploads = [(upload.name, upload.getvalue()) for upload in files]
+    if not uploads:
+        return
+    with st.expander("Thông tin bổ sung cho tệp"):
+        cols = st.columns(2)
+        currency = cols[0].selectbox("Tiền tệ nếu tệp thiếu", ["VND", "USD"], index=None, placeholder="Chưa xác định")
+        units = {1: "Đơn vị tiền", 1000: "Nghìn", 1000000: "Triệu", 1000000000: "Tỷ"}
+        scale = cols[1].selectbox("Đơn vị nếu tệp thiếu", list(units), index=None,
+                                  placeholder="Chưa xác định", format_func=units.__getitem__)
+        company_id = cols[0].text_input("Mã doanh nghiệp nếu tệp thiếu").strip().upper()
+        locale = cols[1].selectbox("Quy ước số", ["en", "vi"], format_func=lambda v: "1,234.56" if v == "en" else "1.234,56")
+    signature = (mode, tuple((name, hashlib.sha256(content).digest()) for name, content in uploads), currency, scale, company_id, locale)
+    if st.session_state.get("import_signature") != signature:
+        try:
             with processing("Đang kiểm tra đầu vào"):
-                frames, warnings = [], []
-                for upload in files:
-                    frame = import_statement(upload.getvalue(), upload.name, locale=locale,
-                                             company_id=company_id or None, company_name=company_name or None,
-                                             currency=currency, unit_scale=scale, mapping=mapping)
-                    warnings.extend(frame.attrs.get("import_warnings", []))
+                frames = []
+                for name, content in uploads:
+                    frame = import_statement(content, name, cafef_only=True, locale=locale,
+                                             company_id=company_id or None, currency=currency, unit_scale=scale)
                     frame.attrs = {}
-                    frame["input_source_kind"] = "uploaded"
                     frames.append(frame)
                 save_import(normalize(merge_records(pd.concat(frames, ignore_index=True))))
-                st.session_state["import_warnings"] = warnings
-            st.rerun()
+                st.session_state.pop("import_error", None)
         except (FinancialError, ValueError) as exc:
-            st.error(str(exc))
-
-
-def available_public(company):
-    tickers = company.ticker.dropna().astype(str).unique() if "ticker" in company else []
-    if len(tickers) != 1:
-        return pd.DataFrame()
-    public = find_public(tickers[0])
-    owned = set(company[company.period_type.eq("annual")].fiscal_year)
-    return public[~public.fiscal_year.isin(owned)].copy() if not public.empty else public
+            save_import(None)
+            st.session_state["import_error"] = str(exc)
+        st.session_state["import_signature"] = signature
+    if st.session_state.get("import_error"):
+        st.error(st.session_state["import_error"])
 
 
 def blocked_result(company, plan):
@@ -128,22 +149,17 @@ def blocked_result(company, plan):
         quarters = company[company.period_type.eq("quarterly")].sort_values(["fiscal_year", "fiscal_period"])
         periods = ", ".join(f"{r.fiscal_period}/{r.fiscal_year}" for r in quarters.itertuples())
         st.warning(f"Đã đọc {len(quarters)} báo cáo quý ({periods}), nhưng chưa có báo cáo năm dùng cho mô hình.")
-        st.write("Bốn quý trong file không được coi là bốn năm. Cần báo cáo năm để tính đủ sáu chỉ số và dự báo cho năm sau năm tài chính cuối cùng.")
+        st.write("Hãy tải thêm bản xuất báo cáo năm từ CafeF của cùng doanh nghiệp. Mô hình cần báo cáo năm và số dư cuối năm liền trước.")
     elif plan["status"] == "models_unavailable":
         st.warning("Chưa có mô hình đã huấn luyện tương thích. Xem hướng dẫn thiết lập trong trang nghiên cứu.")
     else:
         st.warning(f"Chưa đủ đầu vào hợp lệ cho năm tài chính {plan['reference_year']}. App chưa tạo kết luận phá sản.")
         if plan["missing_ratios"]:
             st.write("Chỉ số cần bổ sung/kiểm tra: " + ", ".join(METRICS[r][0] for r in plan["missing_ratios"]) + ".")
-    public = available_public(company)
-    if not public.empty:
-        ticker = str(public.ticker.iloc[0])
-        start, end = int(public.fiscal_year.min()), int(public.fiscal_year.max())
-        with st.container(border=True):
-            st.subheader(f"Có thể bổ sung báo cáo năm {ticker}")
-            st.write(f"Đã có nguồn công khai {ticker} {start}–{end} trong bộ dữ liệu thanhnp-uel v1.0.0. Chọn bổ sung để thử dự báo cho chính doanh nghiệp này.")
-            st.caption("Chỉ thêm các kỳ năm đang thiếu; giữ nguyên báo cáo bạn đã tải. Các kỳ quý vẫn tách riêng và không trở thành đầu vào năm.")
-            st.button(f"Bổ sung báo cáo năm {ticker} và dự báo", type="primary", on_click=add_public, args=(str(company.company_id.iloc[0]), ticker))
+        if plan["input_issues"]:
+            st.markdown("\n".join(f"- {issue}" for issue in plan["input_issues"]))
+        elif plan["availability"]:
+            st.write(plan["availability"][1]["reason"])
     with st.expander("Nếu muốn tự bổ sung báo cáo / kiểm tra lý do"):
         st.write("S1 dùng 1 năm chỉ số và số dư năm trước. S3 dùng 3 năm liên tiếp và số dư trước năm đầu. S5 dùng 5 năm liên tiếp và số dư trước năm đầu; ví dụ 2021–2025 với số dư 2020 để dự báo 2026.")
         st.write("Xác nhận tiền tệ, đơn vị và các mẫu số hợp lệ. Đổi năm tham chiếu trong tùy chọn nếu bạn muốn kiểm tra một năm lịch sử khác.")
@@ -186,9 +202,22 @@ def source_evidence(company, result):
         st.caption("Các giá trị này là đầu vào thực tế của mô hình. Không dùng tỷ lệ dự phóng, ước tính lịch sử hay các kỳ quý.")
         ratio = st.selectbox("Giải thích một chỉ số", RATIOS, format_func=lambda r: METRICS[r][0])
         st.write(tooltip(ratio))
+        effect = [item for item in result["explanation"] if item["ratio"] == ratio]
+        if effect:
+            st.caption("So sánh điểm với kịch bản thay riêng giá trị của từng năm bằng trung vị tập huấn luyện.")
+            rows = []
+            for item in sorted(effect, key=lambda row: row["financial_year"]):
+                difference = item["score_difference"]
+                sign = "+" if difference > 0 else "−" if difference < 0 else ""
+                rows.append({"Năm tài chính": item["financial_year"], "Giá trị thực tế": formatted(item["actual_value"], ratio),
+                             "Trung vị huấn luyện": formatted(item["training_median"], ratio),
+                             "Chênh lệch điểm": sign + score_percent(abs(difference), "điểm phần trăm")})
+            st.dataframe(rows, hide_index=True, key="selected_ratio_sensitivity", column_config={
+                "Chênh lệch điểm": st.column_config.TextColumn(help="Điểm với giá trị thực tế trừ điểm sau khi thay riêng giá trị đó. Dấu cộng là điểm cao hơn. Các chênh lệch là phép thử riêng lẻ.")})
         opening = result["input_years"][0] - 1
         sources = company[company.period_type.eq("annual") & company.fiscal_year.between(opening, result["input_years"][1])]
-        st.dataframe(sources[["fiscal_year", "source_reference", "data_origin", "currency"]], hide_index=True, key="prediction_sources")
+        st.dataframe(sources[["fiscal_year", "source_reference", "data_origin", "currency"]], hide_index=True, key="prediction_sources",
+                     column_config={**PERIOD_COLUMNS, "data_origin": st.column_config.TextColumn("Loại dữ liệu", help="actual là số liệu thực tế; derived là giá trị tính từ số liệu thực tế.")})
         st.caption(f"Số dư {opening} được dùng khi tính bình quân cho năm đầu của cửa sổ; không dùng số liệu sau {result['input_years'][1]}.")
 
 
@@ -201,19 +230,17 @@ def display_result(company, entry, result, entries, context):
             st.success("Chưa phát hiện tín hiệu rủi ro phá sản")
         st.write(f"Dùng báo cáo năm **{result['input_years'][0]}–{result['input_years'][1]}** để phân loại cho **{result['prediction_year']}**, bằng **{MODEL_NAMES[result['algorithm']]}**.")
         cols = st.columns(2)
-        cols[0].metric("Điểm rủi ro của mô hình", f"{result['score']:.4f}", help="Điểm đã hiệu chuẩn trên validation nguồn Mỹ; không phải xác suất phá sản Việt Nam đã được kiểm chứng.")
-        cols[1].metric("Ngưỡng phát hiện rủi ro", f"{result['threshold']:.4f}", help="Điểm từ ngưỡng trở lên nhận nhãn rủi ro. Ngưỡng được chọn trên validation, không trên test.")
+        cols[0].metric("Điểm rủi ro của mô hình", score_percent(result["score"]), help="Điểm mô hình trên thang 0–100%, hiệu chuẩn bằng dữ liệu nghiên cứu Mỹ. Điểm dương dưới 0,01% được hiển thị là <0,01%.")
+        cols[1].metric("Ngưỡng phát hiện rủi ro", score_percent(result["threshold"]), help="Khi điểm đạt hoặc vượt ngưỡng, mô hình phát hiện tín hiệu rủi ro. Việc so sánh dùng giá trị đầy đủ trước khi làm tròn.")
         st.caption("Đây là kết quả mô hình nghiên cứu học từ doanh nghiệp Mỹ 1999–2018, chưa được xác thực cho thị trường Việt Nam. Không phát hiện tín hiệu không đồng nghĩa doanh nghiệp chắc chắn an toàn.")
-    used = company[company.period_type.eq("annual") & company.fiscal_year.between(*result["input_years"])]
-    if "input_source_kind" in used and used.input_source_kind.eq("public_annual").any():
-        st.caption("Nguồn đầu vào: báo cáo năm công khai thanhnp-uel v1.0.0; file quý bạn tải lên vẫn được giữ riêng. Các năm công khai không được suy ra từ file quý.")
     st.subheader("Vì sao mô hình cho kết quả này?")
     influential = [item for item in result["explanation"] if abs(item["score_difference"]) > 1e-8][:3]
     if influential:
         for item in influential:
             label = METRICS[item["ratio"]][0]
             direction = "cao hơn" if item["score_difference"] > 0 else "thấp hơn"
-            st.write(f"• **{label} năm {item['financial_year']} = {formatted(item['actual_value'], item['ratio'])}**: trong phép thử thay riêng chỉ số này bằng trung vị dữ liệu huấn luyện, giá trị hiện tại gắn với điểm {direction} {abs(item['score_difference']):.4f}.")
+            change = score_percent(abs(item["score_difference"]), "điểm phần trăm")
+            st.write(f"• **{label} năm {item['financial_year']} = {formatted(item['actual_value'], item['ratio'])}**. Điểm {direction} **{change}** so với khi thay riêng giá trị này bằng trung vị huấn luyện.")
     else:
         st.write("Phép thử thay từng chỉ số riêng lẻ bằng trung vị dữ liệu huấn luyện chưa tạo thay đổi đáng kể ở độ chính xác đang hiển thị. Có thể đối chiếu trực tiếp sáu chỉ số dưới đây.")
     st.caption("Đây là độ nhạy của mô hình đối với đầu vào, không phải bằng chứng chỉ số đó gây ra phá sản; các chênh lệch không cộng dồn thành tổng điểm.")
@@ -231,7 +258,7 @@ def display_result(company, entry, result, entries, context):
         if st.session_state.get("comparison_context") == (context, all_strategies):
             results, unavailable = st.session_state["comparisons"]
             table = [{"Mô hình": MODEL_NAMES[r["algorithm"]], "Lịch sử": f"{r['strategy']} năm", "Năm dự báo": r["prediction_year"],
-                      "Kết luận": "Phát hiện tín hiệu rủi ro" if r["predicted_class"] else "Chưa phát hiện tín hiệu", "Điểm mô hình": r["score"], "Ngưỡng": r["threshold"]} for r in results]
+                      "Kết luận": "Phát hiện tín hiệu rủi ro" if r["predicted_class"] else "Chưa phát hiện tín hiệu", "Điểm mô hình": score_percent(r["score"]), "Ngưỡng": score_percent(r["threshold"])} for r in results]
             st.dataframe(pd.DataFrame(table), hide_index=True, key="model_comparison")
             st.caption(f"{sum(r['predicted_class'] for r in results)}/{len(results)} mô hình phát hiện tín hiệu. Đồng thuận không phải xác suất; các điểm không được xác thực khả năng so sánh tại Việt Nam.")
             for issue in unavailable:
@@ -243,15 +270,7 @@ def display_result(company, entry, result, entries, context):
 
 def prediction_page():
     st.title("Dự báo phá sản năm kế tiếp")
-    st.write("Nhập báo cáo để nhận kết luận của mô hình. Chỉ số và báo cáo chi tiết nằm phía sau kết quả để bạn đối chiếu.")
-    records = st.session_state.get("records")
-    if records is None:
-        with st.container(border=True):
-            import_controls()
-        if (ROOT / "data/processed/vietnam_normalized.parquet").exists():
-            st.button("Xem ví dụ VNM với báo cáo năm công khai", on_click=load_example)
-        return
-    with st.expander("Thay / bổ sung báo cáo hoặc sửa thông tin nhập"):
+    with st.container(border=True):
         import_controls()
     company = active_company()
     if company is None:
@@ -291,7 +310,7 @@ def evidence_page():
     with tabs[1]:
         overview_page(selected)
         with st.expander("Dữ liệu đã chuẩn hóa và nguồn"):
-            st.dataframe(selected[["fiscal_year", "fiscal_period", "period_type", "source_reference", "currency"] + FIELDS[:9]], hide_index=True)
+            financial_table(selected, "fiscal_year", "fiscal_period", "period_type", "source_reference", "currency")
             for warning in validate(selected)["warnings"]:
                 st.warning(warning)
 

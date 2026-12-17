@@ -55,15 +55,12 @@ Có thể dùng `scripts/setup.ps1 -PythonCommand python3.14` để thực hiệ
 
 ## 3. Thử VNM từng bước
 
-1. Vào **Dự báo phá sản**, tải `VNM_BCTC_Tom_Tat.xls` tại thư mục gốc.
-2. Chọn **Đọc báo cáo và dự báo**. Ứng dụng nhận bốn kỳ **Q4-2025, Q1-2026, Q2-2026, Q3-2026**. Đây là HTML có đuôi XLS; trình nhập hỗ trợ bố cục này.
-3. Trạng thái ban đầu sẽ yêu cầu dữ liệu năm. File có các tỷ số lịch sử được tính sẵn, nhưng chúng không cung cấp đủ số liệu báo cáo năm để tính sáu đặc trưng theo công thức thống nhất.
-4. Chọn **Bổ sung báo cáo năm VNM và dự báo**. Hệ thống lấy dữ liệu VNM **2020–2025** từ nguồn công khai đã tải trong máy. Đây là nguồn bổ sung riêng; bốn quý gốc và metadata của chúng vẫn được giữ. Thao tác không tải file riêng của bạn lên dịch vụ ngoài.
-5. Hệ thống có sáu năm số dư, tính đủ tỷ số cho **2021–2025**, chọn lịch sử dài nhất đủ điều kiện là **S5**, sau đó chạy mô hình cho **2026**.
-6. Đọc kết luận trước, rồi mở căn cứ sáu tỷ số, nguồn và các yếu tố nhạy cảm. Có thể mở phần **Đổi mô hình, lịch sử đầu vào hoặc năm tham chiếu**, chọn SVM hoặc mô hình khác mà không cần tải lại file.
-7. Dùng chức năng so sánh để đặt các mô hình cạnh nhau. Xem **Cơ sở tài chính** khi cần tra số liệu; lựa chọn dữ liệu năm và quý được tách riêng để tránh trộn số tiền chưa rõ đơn vị với nguồn VND đã biết.
+1. Vào **Dự báo phá sản**, tải `VNM_BCTC_Tom_Tat.xls` tại thư mục gốc. Ứng dụng tự đọc bốn kỳ **Q4-2025, Q1-2026, Q2-2026, Q3-2026**.
+2. Tải thêm báo cáo năm VNM xuất từ CafeF. Để dự báo cho 2026, cần báo cáo năm 2025 và số dư cuối 2024 cho S1. S5 cần báo cáo 2021–2025 và số dư cuối 2020.
+3. Nếu app yêu cầu, xác nhận tiền tệ và đơn vị trong **Thông tin bổ sung cho tệp**. Khi đủ dữ liệu, app tự chạy mô hình tương thích và hiển thị kết quả.
+4. Mở căn cứ sáu tỷ số để xem số dùng cho dự báo, hoặc mở **Đổi mô hình, lịch sử đầu vào hoặc năm tham chiếu** để thử cấu hình khác.
 
-Kết quả thực tế được kiểm tra lại ngày 08/12/2026:
+Kết quả kiểm tra lịch sử ngày 08/12/2026 dùng bộ báo cáo năm VNM công khai trong quy trình nghiên cứu trước khi giao diện chuyển sang chỉ nhận CafeF:
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -294,7 +291,7 @@ Không dùng thêm `--strategies` để thử một phần rồi coi registry m�
 
 ## 9. Thêm báo cáo hoặc phát triển tiếp
 
-Với doanh nghiệp mới, dùng mẫu trống trong phần nhập nâng cao hoặc ánh xạ tên cột. Kiểm tra công ty, loại kỳ, tiền tệ, hệ số đơn vị và năm trước khi dự đoán. Nhiều file chỉ ghép khi dữ liệu tương thích; bản ghi trùng mâu thuẫn phải được giải quyết, không âm thầm ghi đè.
+Với doanh nghiệp mới, tải tệp `.xls` xuất từ mục Báo cáo tài chính tóm tắt của CafeF. Kiểm tra công ty, loại kỳ, tiền tệ, hệ số đơn vị và năm trước khi dự đoán. App ghép các file tương thích và báo lỗi khi bản ghi trùng có giá trị mâu thuẫn.
 
 Nếu bổ sung nguồn dữ liệu, đặt file gốc dưới `data/raw/`, ghi nguồn/ngày/revision/hash và giấy phép, rồi viết adapter có kiểm tra ánh xạ. Đừng sửa trực tiếp raw để làm số liệu hợp công thức. Nhãn phá sản phải có định nghĩa và thời gian chứng minh; hủy niêm yết, khó khăn tài chính hay vốn âm không tự đồng nghĩa phá sản.
 
@@ -318,7 +315,7 @@ Kiểm thử trình duyệt thật, khi ứng dụng đang chạy và máy đã 
 .\.venv\Scripts\python.exe scripts/audit_vnm.py --browser-exports
 ```
 
-Playwright chạy headless, tải file thật qua input của trình duyệt, thực hiện chín bước, chụp ảnh và xuất hai JSON kết quả RF/SVM vào `experiments/ui-prediction-first/`. Cờ `--browser-exports` đối chiếu thêm 30 feature và kết quả của hai JSON với phép tính độc lập. Cần chạy browser trước để có bản xuất mới. Sau khi sửa module UI Python, khởi động lại Streamlit trước lượt QA cuối.
+Playwright tải tệp PNJ và VNM thật để kiểm tra thông báo thiếu dữ liệu, rồi dùng tệp giả lập đủ năm để xác minh dự báo tự động. Bằng chứng nằm trong `experiments/local-qa/cafef-import/`. Cờ `--browser-exports` của audit VNM đọc bản xuất VNM lịch sử trong `experiments/ui-prediction-first/`, nếu còn lưu trên máy. Sau khi sửa module UI Python, khởi động lại Streamlit trước lượt QA cuối.
 
 Kiểm tra tổng hợp:
 
@@ -342,7 +339,7 @@ Lệnh này chạy compile, `pip check`, xác minh 12 artifact/metrics đã lưu
 | Train không chạy lại | Registry đủ 12 artifact đã được kiểm tra, script chủ động bỏ qua; `--force` chỉ cho lần thay thế có chủ đích |
 | Chọn model nhưng giao diện vẫn cũ sau sửa code | Khởi động lại server sở hữu tiến trình rồi chạy lại browser QA |
 | Playwright thiếu Chrome | Cài Chrome và thư viện UI tùy chọn; core app không cần Playwright để chạy |
-| Không tìm thấy file PNJ gốc | File XLS của chủ dự án chưa được cung cấp. CSV PNJ công khai là nguồn khác, không được gọi là file gốc ấy |
+| File PNJ đọc được nhưng chưa dự báo | Bảng cân đối có 2022–2025, còn bảng kết quả kinh doanh chỉ có 2013, 2014, 2016 và 2017. Tải thêm bản xuất CafeF có giá vốn và lợi nhuận sau thuế 2025, rồi xác nhận tiền tệ và đơn vị. [Xem cách làm](docs/ui/prediction-first-guide.md#trường-hợp-file-pnj) |
 
 Chỉ tải model joblib được tạo từ checkout đáng tin của mình. Hash giúp phát hiện thay đổi file, không chứng minh một pickle từ bên ngoài an toàn. Không thêm chức năng nhận model nhị phân không đáng tin qua upload.
 

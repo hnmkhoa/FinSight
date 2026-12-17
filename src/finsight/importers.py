@@ -8,6 +8,8 @@ import pandas as pd
 from .contracts import FIELDS
 from .financial import FinancialError, normalize
 
+MAX_REPORT_BYTES = 25 * 1024 * 1024
+
 
 def canonical(text):
     s = unicodedata.normalize("NFD", str(text).lower().replace("đ", "d"))
@@ -55,7 +57,7 @@ def number(value, locale="en"):
 
 def read_tables(content, filename, locale="en"):
     suffix = Path(filename).suffix.lower()
-    if len(content) > 25 * 1024 * 1024:
+    if len(content) > MAX_REPORT_BYTES:
         raise FinancialError("Mỗi tệp tối đa 25 MB.")
     try:
         if suffix == ".csv":
@@ -126,17 +128,23 @@ def adapt_table(table, locale="en", company_id=None, company_name=None, currency
     return d
 
 
-def import_statement(content, filename, **options):
+def import_statement(content, filename, *, cafef_only=False, **options):
     # These owner-provided summary exports contain ticker in the filename only;
     # monetary currency/unit and legal company name are not present in the HTML.
-    summary = re.fullmatch(r"([A-Za-z0-9]{2,10})_BCTC_Tom_Tat\.xls", Path(filename).name, re.I)
-    if summary and not options.get("company_id"):
+    summary = re.fullmatch(r"([A-Za-z0-9]{2,10})_BCTC_Tom_Tat(?:\s*\([0-9]+\))*\.xls", Path(filename).name, re.I)
+    if summary and (cafef_only or not options.get("company_id")):
         options["company_id"] = summary[1].upper()
+    cafef_format_error = "Vui lòng tải tệp .xls xuất từ mục Báo cáo tài chính tóm tắt trên CafeF."
+    if cafef_only and (Path(filename).suffix.lower() != ".xls" or not re.search(br"<(html|table|!doctype)\b", content[:4096], re.I)):
+        raise FinancialError(cafef_format_error)
     tables = read_tables(content, filename, options.get("locale", "en"))
     frames, failures = [], []
     for table in tables:
-        if len(table.columns) and canonical(table.columns[0]) == "chi_so_tai_chinh":
+        heading = canonical(table.columns[0]) if len(table.columns) else ""
+        if heading == "chi_so_tai_chinh":
             failures.append("Bảng chỉ số do nguồn cung cấp được giữ ngoài đầu vào: FinSight tính lại tỷ lệ từ báo cáo; các năm trong bảng chỉ số không được tính là báo cáo năm.")
+            continue
+        if cafef_only and heading not in {"ket_qua_kinh_doanh", "can_doi_ke_toan"}:
             continue
         try:
             frame = adapt_table(table, **options)
@@ -145,7 +153,11 @@ def import_statement(content, filename, **options):
         except FinancialError as exc:
             failures.append(str(exc))
     if not frames:
+        if cafef_only:
+            raise FinancialError(" ".join([cafef_format_error, *dict.fromkeys(failures)]))
         raise FinancialError("; ".join(dict.fromkeys(failures)))
+    if cafef_only and not options.get("company_id"):
+        raise FinancialError(f"Chưa nhận diện được mã doanh nghiệp của tệp {filename}. Nhập mã trong mục Thông tin bổ sung cho tệp.")
     result = normalize(pd.concat(frames, ignore_index=True))
     result["unit_confirmed"] = bool(options.get("unit_scale") is not None or all("unit_scale" in f.columns for f in frames))
     if summary:

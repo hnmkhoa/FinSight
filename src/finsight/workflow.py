@@ -7,6 +7,40 @@ from .financial import FinancialError, calculate_ratios, merge_records
 from .features import strategy_availability
 
 
+def prediction_input_issues(annual, reference):
+    """Identify actionable input gaps for the shortest annual strategy."""
+    by_year = annual.set_index("fiscal_year")
+    if reference not in by_year.index:
+        return [f"Cần báo cáo năm {reference} có bảng cân đối kế toán và kết quả kinh doanh."]
+    closing = by_year.loc[reference]
+    issues = []
+    for field, label, ratios in (
+        ("cost_of_goods_sold", "Giá vốn hàng bán", "vòng quay tồn kho"),
+        ("net_income", "Lợi nhuận sau thuế toàn doanh nghiệp", "ROE và ROA"),
+    ):
+        if pd.isna(closing[field]):
+            issues.append(f"Thiếu {label} trong báo cáo kết quả kinh doanh năm {reference} để tính {ratios}.")
+    balances = {
+        "inventory": "Hàng tồn kho", "total_assets": "Tổng tài sản",
+        "equity": "Vốn chủ sở hữu", "total_liabilities": "Tổng nợ phải trả",
+        "current_assets": "Tài sản ngắn hạn", "current_liabilities": "Nợ ngắn hạn",
+    }
+    for year, fields in ((reference, balances), (reference - 1, tuple(balances)[:3])):
+        missing = [balances[field] for field in fields if year not in by_year.index or pd.isna(by_year.loc[year, field])]
+        if missing:
+            issues.append(f"Cần số dư cuối năm {year}: {', '.join(missing)}.")
+    window = annual[annual.fiscal_year.between(reference - 1, reference)]
+    unconfirmed = window.currency.isna()
+    if "unit_confirmed" in window:
+        unconfirmed |= ~window.unit_confirmed.fillna(False).astype(bool)
+    if unconfirmed.any():
+        years = ", ".join(map(str, sorted(window.loc[unconfirmed, "fiscal_year"].tolist())))
+        issues.append(f"Cần xác nhận tiền tệ và đơn vị số tiền cho báo cáo năm {years} trong mục Thông tin bổ sung cho tệp.")
+    if window.currency.dropna().nunique() > 1:
+        issues.append(f"Báo cáo năm {reference - 1} và {reference} cần dùng cùng loại tiền tệ để tính số dư bình quân.")
+    return issues
+
+
 def prediction_plan(records, entries, company_id, reference_year=None):
     company = records[records.company_id.eq(company_id)]
     annual = company[company.period_type.eq("annual") & company.data_origin.isin(["actual", "derived"])]
@@ -15,7 +49,8 @@ def prediction_plan(records, entries, company_id, reference_year=None):
     plan = {"company_id": company_id, "annual_years": years, "reference_year": reference,
             "prediction_year": reference + 1 if reference is not None else None,
             "quarterly_count": int(company.period_type.eq("quarterly").sum()), "eligible_strategies": [],
-            "availability": {}, "recommended_model": None, "missing_ratios": [], "status": "insufficient_data"}
+            "availability": {}, "recommended_model": None, "missing_ratios": [],
+            "input_issues": [], "status": "insufficient_data"}
     if reference is None:
         return plan
     ratios = calculate_ratios(company[company.fiscal_year <= reference])
@@ -34,6 +69,8 @@ def prediction_plan(records, entries, company_id, reference_year=None):
         plan.update(status="ready", recommended_model=best["model_id"])
     elif not entries:
         plan["status"] = "models_unavailable"
+    else:
+        plan["input_issues"] = prediction_input_issues(annual, reference)
     return plan
 
 

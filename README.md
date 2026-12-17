@@ -20,7 +20,7 @@ On this prepared Windows checkout:
 .\.venv\Scripts\python.exe -m streamlit run app/main.py
 ```
 
-Open <http://127.0.0.1:8501>. Start in the bankruptcy-prediction destination. Upload your statement and choose the read/predict action. Quarterly-only VNM offers an explicit action to add separately sourced public VNM annual 2020-2025 reports, then displays the real VNM result automatically. Ratios, charts and reports are supporting evidence after the result. See [the current user walkthrough](docs/ui/prediction-first-guide.md). Owner VNM/POM originals are preserved; original PNJ summary XLS remains absent. Four UI references were inspected.
+Open <http://127.0.0.1:8501> and upload an `.xls` export from the CafeF financial summary. FinSight reads it automatically and shows the result or lists missing inputs. For the supplied PNJ summary, add a CafeF export containing the 2025 income statement to address the missing items. The financial ratios, charts and source reports are available for review. [User walkthrough](docs/ui/prediction-first-guide.md).
 
 New computer:
 
@@ -40,7 +40,7 @@ See [cross-platform setup](docs/setup.md), [current status](docs/project-status.
 
 ## What the app does
 
-- Imports row-per-period CSV, genuine XLS/XLSX, and documented HTML tables with XLS extensions; supports compatible multi-file imports, explicit Vietnamese number formatting, year-column tables and simple field mapping.
+- Automatically imports the supported CafeF financial-summary `.xls` layout on the prediction screen and combines compatible files. Internal data tools also support documented CSV and Excel layouts.
 - Detects company/period/currency/unit/missing values and rejects conflicting duplicates. Quarterly, YTD and TTM records stay separate from annual models.
 - Calculates Current Ratio, simplified Quick Ratio, Inventory Turnover, ROE, ROA and total-liabilities-to-equity from one shared service. Average denominators need a compatible opening year; invalid values remain missing.
 - Shows Plotly charts, formula tooltips and independent Linear Regression forecasts for one next year. Historical interpolation/backcasting affects ratio displays only.

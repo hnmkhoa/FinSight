@@ -5,11 +5,29 @@ import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
 import streamlit as st
-from finsight.contracts import ROOT, FIELDS, RATIOS, METRICS, tooltip
+from finsight.contracts import ROOT, RATIOS, METRICS, tooltip
 from finsight.financial import calculate_ratios, validate
 from finsight.trends import estimate_history, forecast_ratios
 from finsight.prediction import registry
 COLORS = ["#0F766E", "#1D4E89", "#7856A6", "#D18A29"]
+PERIOD_COLUMNS = {
+    "fiscal_year": st.column_config.NumberColumn("Năm tài chính", format="%d", help="Năm của báo cáo dùng để tính chỉ số, chẳng hạn báo cáo 2025 làm đầu vào dự báo 2026."),
+    "fiscal_period": st.column_config.TextColumn("Kỳ báo cáo", help="FY là cả năm. Q1 đến Q4 là từng quý."),
+    "period_type": st.column_config.TextColumn("Loại kỳ", help="Báo cáo năm dùng cho mô hình phân loại năm kế tiếp. Báo cáo quý phục vụ đối chiếu tài chính."),
+    "source_reference": st.column_config.TextColumn("Tệp nguồn", help="Tên các báo cáo hợp nhất thành dòng này."),
+    "currency": st.column_config.TextColumn("Tiền tệ", help="Loại tiền tệ của số liệu. Các kỳ dùng để tính bình quân cần cùng tiền tệ."),
+}
+AMOUNT_HELP = {
+    "current_assets": ("Tài sản ngắn hạn", "Tài sản dự kiến chuyển thành tiền hoặc sử dụng trong ngắn hạn. Dùng để tính thanh toán hiện hành và thanh toán nhanh."),
+    "current_liabilities": ("Nợ ngắn hạn", "Các nghĩa vụ phải trả trong ngắn hạn. Là mẫu số của hai chỉ số thanh khoản."),
+    "inventory": ("Hàng tồn kho", "Giá trị hàng tồn cuối kỳ. Dùng cho thanh toán nhanh và vòng quay tồn kho."),
+    "total_assets": ("Tổng tài sản", "Giá trị toàn bộ tài sản cuối kỳ. Bình quân đầu và cuối năm là mẫu số của ROA."),
+    "total_liabilities": ("Tổng nợ phải trả", "Toàn bộ nghĩa vụ nợ cuối kỳ. Là tử số của tỷ lệ nợ trên vốn chủ."),
+    "equity": ("Vốn chủ sở hữu", "Phần tài sản thuộc về chủ sở hữu sau khi trừ nợ. Dùng để tính ROE và nợ trên vốn chủ."),
+    "revenue": ("Doanh thu thuần", "Doanh thu sau các khoản giảm trừ. Cột này giúp đối chiếu báo cáo tài chính."),
+    "cost_of_goods_sold": ("Giá vốn hàng bán", "Chi phí của hàng đã bán trong kỳ. Là tử số của vòng quay tồn kho."),
+    "net_income": ("Lợi nhuận sau thuế", "Lợi nhuận sau thuế của toàn doanh nghiệp. Là tử số của ROE và ROA."),
+}
 
 def json_file(relative, fallback=None):
     path = ROOT / relative
@@ -22,6 +40,43 @@ def formatted(value, ratio=None):
     if ratio in ("roe", "roa"):
         return f"{value * 100:,.2f}%"
     return f"{value:,.2f}" if ratio else f"{value:,.0f}"
+
+
+def score_percent(value, suffix="%"):
+    percent = value * 100
+    gap = "" if suffix == "%" else " "
+    if 0 < percent < 0.01:
+        return f"<0,01{gap}{suffix}"
+    return f"{percent:.2f}".replace(".", ",") + gap + suffix
+
+
+def ratio_table(frame, *period_fields):
+    values = frame[[*period_fields, *RATIOS]].copy()
+    columns = dict(PERIOD_COLUMNS)
+    for ratio in RATIOS:
+        name, label, _, unit, _ = METRICS[ratio]
+        title = f"{name} (%)" if unit == "%" else f"{label} ({unit})"
+        if unit == "%":
+            values[ratio] *= 100
+        columns[ratio] = st.column_config.NumberColumn(
+            title, format="%.2f%%" if unit == "%" else "%.2f",
+            help=tooltip(ratio) + "\n\nMô hình kết hợp chỉ số này với các tỷ lệ và năm khác. Xem phần giải thích của dự báo để biết mức thay đổi điểm khi thử thay riêng giá trị.",
+        )
+    if "calculation_notes" in frame:
+        values["calculation_notes"] = frame.calculation_notes
+        columns["calculation_notes"] = st.column_config.TextColumn("Ghi chú tính toán", help="Giải thích các chỉ số còn thiếu hoặc cần thận trọng khi đọc.")
+    st.dataframe(values, column_config=columns, hide_index=True)
+
+
+def financial_table(frame, *period_fields):
+    scale, unit = display_unit(frame)
+    st.caption(f"Đơn vị số tiền · {unit}. Các khoản mục dùng để tính tỷ số hoặc đối chiếu nguồn.")
+    values = frame[[*period_fields, *AMOUNT_HELP]].copy()
+    columns = dict(PERIOD_COLUMNS)
+    for field, (label, help_text) in AMOUNT_HELP.items():
+        values[field] = values[field] / scale
+        columns[field] = st.column_config.NumberColumn(label, format="localized", step=0.01, help=f"{help_text} Đơn vị hiển thị · {unit}.")
+    st.dataframe(values, column_config=columns, hide_index=True)
 
 
 def display_unit(frame):
@@ -121,7 +176,7 @@ def ratios_page(company):
                     figure.add_trace(go.Scatter(x=quarterly.period, y=quarterly[ratio], name=METRICS[ratio][0], mode="lines+markers", connectgaps=False))
                 col.plotly_chart(chart_layout(figure, title, "lần"), width="stretch")
         with st.expander("Xem giá trị từng kỳ"):
-            st.dataframe(ratios[["fiscal_year", "fiscal_period"] + RATIOS], hide_index=True)
+            ratio_table(ratios, "fiscal_year", "fiscal_period")
         return
     cols = st.columns(3)
     show_estimates = cols[0].toggle("Hiện ước tính lịch sử", value=False)
@@ -156,8 +211,9 @@ def ratios_page(company):
                 if pd.notna(f.historical_mae):
                     st.write(f"MAE backtest cuốn chiếu trên lịch sử hiện có: {f.historical_mae * factor:,.4f} {METRICS[ratio][3]}.")
     with st.expander("Giá trị, đầu vào và ghi chú tính toán"):
-        st.dataframe(annual[["fiscal_year"] + RATIOS + ["calculation_notes"]], hide_index=True)
-        st.dataframe(annual[["fiscal_year"] + FIELDS[:9]], hide_index=True)
+        st.caption("Sáu chỉ số theo năm. Di chuột lên tiêu đề cột để xem công thức và vai trò của chỉ số.")
+        ratio_table(annual, "fiscal_year")
+        financial_table(annual, "fiscal_year")
 
 
 def performance_tab(entries):

@@ -32,13 +32,13 @@ def main():
     if args.url:
         with urlopen(args.url.rstrip("/") + "/_stcore/health", timeout=15) as response:
             evidence["http_health"] = {"url": args.url, "status": response.status, "body": response.read().decode()}
-    browser_path = ROOT / "experiments/ui-prediction-first/browser-results.json"
+    browser_path = ROOT / "experiments/local-qa/cafef-import/browser-results.json"
     browser = json.loads(browser_path.read_text(encoding="utf-8")) if browser_path.exists() else {}
     hashes = browser.get("ui_source_sha256", {})
     current = bool(hashes) and all((ROOT / name).exists() and hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected for name, expected in hashes.items())
     evidence["browser_visual"] = {"status": "PASSED" if browser.get("status") == "PASSED" and current else "NOT_VERIFIED",
-        "artifact": "experiments/ui-prediction-first/browser-results.json", "current_ui_hashes_match": current,
-        "scope": "Real headless desktop Chrome upload/source supplementation/prediction/model switch/evidence/research workflow, with saved screenshots. Mobile, exact reference parity and native OS file dialog are outside this check."}
+        "artifact": browser_path.relative_to(ROOT).as_posix(), "current_ui_hashes_match": current,
+        "scope": "Real headless desktop Chrome with actual CafeF upload diagnostics and annual prediction/model switch/evidence using a synthetic test file."}
     evidence["clean_machine"] = "NOT_EXECUTED: fresh local Windows venv and idempotent setup were executed, but no independent clean clone/Linux machine."
     write_json(ROOT / "experiments/verification.json", evidence)
     print("Saved experiments/verification.json")

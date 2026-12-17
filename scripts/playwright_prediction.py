@@ -1,4 +1,4 @@
-"""Actual Chrome UI audit: VNM upload, explicit annual source, prediction and evidence."""
+"""Chrome audit of automatic CafeF uploads and annual inference."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -9,20 +9,42 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def annual_fixture():
+    """Synthetic QA input in the summary layout, never a company report."""
+    statements = {
+        "Kết quả kinh doanh": {"Giá vốn hàng bán": (80, 85), "Lợi nhuận sau thuế": (20, 21)},
+        "Cân đối kế toán": {
+            "Tài sản ngắn hạn": (100, 110), "Nợ ngắn hạn": (50, 55), "Hàng tồn kho": (25, 30),
+            "Tổng cộng tài sản": (200, 220), "Nợ phải trả": (100, 110), "Vốn chủ sở hữu": (100, 110),
+        },
+    }
+    html = ['<html><head><meta charset="utf-8"></head><body>']
+    for heading, fields in statements.items():
+        html.append(f"<table><tr><th>{heading}</th><th>2024</th><th>2025</th></tr>")
+        for field, (opening, closing) in fields.items():
+            html.append(f"<tr><td>{field}</td><td>{opening}</td><td>{closing}</td></tr>")
+        html.append("</table>")
+    html.append("</body></html>")
+    return {"name": "TESTONLY_BCTC_Tom_Tat.xls", "mimeType": "application/vnd.ms-excel",
+            "buffer": "".join(html).encode("utf-8")}
+
+
 def main():
+    expect.set_options(timeout=20000)
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8501")
     parser.add_argument("--probe", action="store_true")
-    parser.add_argument("--output", default="experiments/ui-prediction-first")
+    parser.add_argument("--output", default="experiments/local-qa/cafef-import")
     args = parser.parse_args()
     out = ROOT / args.output
     out.mkdir(parents=True, exist_ok=True)
-    source = ROOT / "VNM_BCTC_Tom_Tat.xls"
-    before = hashlib.sha256(source.read_bytes()).hexdigest()
+    sources = [next(path for path in (ROOT / "data/cafef" / name, ROOT / name) if path.is_file())
+               for name in ("VNM_BCTC_Tom_Tat.xls", "PNJ_BCTC_Tom_Tat.xls")]
+    before = {source.name: hashlib.sha256(source.read_bytes()).hexdigest() for source in sources}
     evidence = {"started_at_utc": datetime.now(timezone.utc).isoformat(), "url": args.url,
-                "input": source.name, "input_sha256": before, "steps": [], "page_errors": [], "console_errors": []}
+                "input_sha256": before, "steps": [], "page_errors": [], "console_errors": []}
     evidence["ui_source_sha256"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in
-                                    ["app/main.py", "app/prediction_view.py", "app/supporting_views.py", "src/finsight/workflow.py"]}
+                                    ["app/main.py", "app/prediction_view.py", "app/supporting_views.py", "src/finsight/workflow.py", "src/finsight/importers.py"]}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome", headless=True, timeout=20000)
         evidence["browser"] = "Chrome " + browser.version
@@ -60,40 +82,78 @@ def main():
             page.get_by_text("Chi tiết kỹ thuật và xuất kết quả", exact=True).click()
             return result
 
-        try:
+        def open_app():
             page.goto(args.url, wait_until="domcontentloaded")
             expect(page.get_by_role("heading", name="Dự báo phá sản năm kế tiếp", exact=True)).to_be_visible()
-            expect(page.get_by_role("button", name="Đọc báo cáo và dự báo", exact=True)).to_be_visible()
-            expect(page.get_by_role("radio")).to_have_count(3)
+
+        def select_metadata(label, option):
+            combo = page.get_by_role("combobox", name=label, exact=True)
+            clear = page.get_by_test_id("stSelectbox").filter(has=combo).get_by_role("button", name="Clear value", exact=True)
+            for attempt in range(3):
+                combo.fill(option)
+                combo.press("ArrowDown")
+                combo.press("Enter")
+                try:
+                    expect(clear).to_be_visible(timeout=1500)
+                    expect(combo).to_have_value(option)
+                    settle()
+                    return
+                except AssertionError:
+                    if attempt == 2:
+                        raise
+                    combo.press("Escape")
+
+        try:
+            open_app()
+            expect(page.get_by_text("Tải báo cáo tài chính xuất từ CafeF", exact=True)).to_be_visible()
+            expect(page.get_by_role("button", name="Đọc báo cáo và dự báo", exact=True)).to_have_count(0)
             capture("01-prediction-entry")
             if args.probe:
                 print(page.locator("body").inner_text(), flush=True)
                 evidence["status"] = "PROBE_ONLY"
                 return
-            page.locator('input[type="file"]').set_input_files(str(source))
-            expect(page.get_by_text(source.name, exact=True)).to_be_visible()
-            page.get_by_role("button", name="Đọc báo cáo và dự báo", exact=True).click()
+            page.locator('input[type="file"]').set_input_files(str(sources[0]))
+            expect(page.get_by_text(sources[0].name, exact=True)).to_be_visible()
             expect(page.get_by_role("heading", name="Chưa thể dự báo phá sản cho VNM", exact=True)).to_be_visible()
             expect(page.get_by_text("Đã đọc 4 báo cáo quý", exact=False)).to_be_visible()
             settle()
             expect(page.get_by_text("Điểm rủi ro của mô hình", exact=True)).to_have_count(0)
             capture("02-vnm-quarterly-needs-annual")
-            page.get_by_role("button", name="Bổ sung báo cáo năm VNM và dự báo", exact=True).click()
-            expect(page.get_by_role("heading", name="Kết quả dự báo phá sản · VNM · năm 2026", exact=True)).to_be_visible()
+            page.reload(wait_until="domcontentloaded")
+            page.locator('input[type="file"]').set_input_files(str(sources[1]))
+            expect(page.get_by_text("Thiếu Giá vốn hàng bán trong báo cáo kết quả kinh doanh năm 2025", exact=False)).to_be_visible()
+            expect(page.get_by_text("Thiếu Lợi nhuận sau thuế toàn doanh nghiệp", exact=False)).to_be_visible()
+            expect(page.get_by_role("button", name="Dự báo PNJ bằng báo cáo năm công khai", exact=True)).to_have_count(0)
+            expect(page.get_by_test_id("stException")).to_have_count(0)
+            capture("03-pnj-missing-annual-income")
+
+            page.reload(wait_until="domcontentloaded")
+            page.locator('input[type="file"]').set_input_files(annual_fixture())
+            expect(page.get_by_text("Cần xác nhận tiền tệ và đơn vị", exact=False)).to_be_visible()
+            expect(page.get_by_text("Mẫu nhập và ánh xạ cột nâng cao", exact=True)).to_have_count(0)
+            expect(page.get_by_text("Tên doanh nghiệp nếu tệp thiếu", exact=True)).to_have_count(0)
+            page.get_by_text("Thông tin bổ sung cho tệp", exact=True).click()
+            settle()
+            select_metadata("Tiền tệ nếu tệp thiếu", "VND")
+            select_metadata("Đơn vị nếu tệp thiếu", "Đơn vị tiền")
+            expect(page.get_by_role("heading", name="Kết quả dự báo phá sản · TESTONLY · năm 2026", exact=True)).to_be_visible()
             expect(page.get_by_text("Điểm rủi ro của mô hình", exact=True)).to_be_visible()
-            capture("03-vnm-bankruptcy-prediction")
-            result = download_result("VNM-prediction-default.json")
-            assert result["company_id"] == "VNM" and result["prediction_year"] == 2026
-            assert result["input_years"] == [2021,2025] and result["estimated_years"] == 0
-            evidence["default_prediction"] = {key: result[key] for key in ["company_id", "model_id", "strategy", "prediction_year", "input_years", "predicted_class", "score", "threshold"]}
+            expect(page.get_by_test_id("stMetricValue").nth(0)).to_contain_text("%")
+            expect(page.get_by_test_id("stMetricValue").nth(1)).to_contain_text("%")
+            capture("04-fixture-auto-prediction")
+            result = download_result("test-fixture-prediction.json")
+            assert result["company_id"] == "TESTONLY" and result["prediction_year"] == 2026
+            assert result["input_years"] == [2025, 2025] and result["estimated_years"] == 0
+            evidence["fixture_prediction"] = {key: result[key] for key in ("company_id", "model_id", "strategy", "prediction_year", "input_years")}
             page.get_by_text("Đối chiếu 6 chỉ số và nguồn dùng cho dự báo", exact=True).click()
             expect(page.get_by_text("Giải thích một chỉ số", exact=True)).to_be_visible()
-            capture("04-six-ratios-and-source", "Đối chiếu 6 chỉ số và nguồn dùng cho dự báo")
+            expect(page.get_by_text("So sánh điểm với kịch bản thay riêng giá trị", exact=False)).to_be_visible()
+            capture("05-six-ratios-and-source", "Đối chiếu 6 chỉ số và nguồn dùng cho dự báo")
             page.get_by_text("Đối chiếu 6 chỉ số và nguồn dùng cho dự báo", exact=True).click()
             page.get_by_text("So sánh các mô hình / chiến lược", exact=True).click()
             page.get_by_role("button", name="So sánh mô hình", exact=True).click()
             expect(page.get_by_text("mô hình phát hiện tín hiệu.", exact=False)).to_be_visible()
-            capture("05-four-model-comparison", "So sánh các mô hình / chiến lược")
+            capture("06-four-model-comparison", "So sánh các mô hình / chiến lược")
             # Verify a normal rerender does not discard comparison output.
             page.get_by_text("Đối chiếu 6 chỉ số và nguồn dùng cho dự báo", exact=True).click()
             settle()
@@ -104,29 +164,27 @@ def main():
             page.get_by_role("radiogroup", name="Mô hình phân loại", exact=True).get_by_text("SVM", exact=True).click()
             expect(page.get_by_role("radiogroup", name="Mô hình phân loại", exact=True).get_by_role("radio", name="SVM", exact=True)).to_be_checked()
             settle()
-            switched = download_result("VNM-prediction-svm.json")
-            assert switched["model_id"] == "s5_svm" and switched["company_id"] == "VNM"
+            switched = download_result("test-fixture-svm.json")
+            assert switched["model_id"] == "s1_svm" and switched["company_id"] == "TESTONLY"
             assert switched["input_years"] == result["input_years"]
             evidence["model_switch_without_upload"] = True
-            capture("06-switched-to-svm")
+            capture("07-switched-to-svm")
             page.get_by_role("button", name="Xem biểu đồ và báo cáo tài chính hỗ trợ", exact=True).click()
             expect(page.get_by_role("heading", name="Cơ sở tài chính của dự báo", exact=True)).to_be_visible()
             expect(page.get_by_role("tab", name="Sáu chỉ số & xu hướng", exact=True)).to_be_visible()
             expect(page.locator('.js-plotly-plot .main-svg').first).to_be_visible()
-            capture("07-supporting-annual-financials")
-            page.get_by_text("Các kỳ quý đã tải lên", exact=True).click()
-            page.get_by_role("tab", name="Báo cáo & nguồn số liệu", exact=True).click()
-            expect(page.get_by_text("Đang hiển thị số dư/kỳ quý. Cần báo cáo năm để dự báo năm kế tiếp.", exact=True)).to_be_visible()
-            capture("08-uploaded-quarters-preserved")
+            page.get_by_text("Giá trị, đầu vào và ghi chú tính toán", exact=True).click()
+            expect(page.get_by_text("Sáu chỉ số theo năm.", exact=False)).to_be_visible()
+            capture("08-supporting-annual-financials")
             page.get_by_role("button", name="Quay lại dự báo phá sản", exact=True).click()
-            expect(page.get_by_role("heading", name="Kết quả dự báo phá sản · VNM · năm 2026", exact=True)).to_be_visible()
+            expect(page.get_by_role("heading", name="Kết quả dự báo phá sản · TESTONLY · năm 2026", exact=True)).to_be_visible()
             page.get_by_test_id("stSidebar").get_by_text("Nghiên cứu mô hình", exact=True).click()
             expect(page.get_by_role("heading", name="Phòng nghiên cứu mô hình", exact=True)).to_be_visible()
             page.get_by_role("tab", name="Kết quả mô hình", exact=True).click()
             expect(page.locator('.js-plotly-plot .main-svg').first).to_be_visible()
             capture("09-model-research")
             evidence["status"] = "PASSED"
-            evidence["source_unchanged"] = hashlib.sha256(source.read_bytes()).hexdigest() == before
+            evidence["source_unchanged"] = all(hashlib.sha256(source.read_bytes()).hexdigest() == before[source.name] for source in sources)
             assert evidence["source_unchanged"]
             assert not evidence["page_errors"], evidence["page_errors"]
         except Exception as error:
